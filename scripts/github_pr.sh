@@ -115,7 +115,25 @@ git check-ref-format --branch "$TARGET" >/dev/null 2>&1 || die "недопуст
 [ "$TARGET" != "$BASE" ] || die "PR из $BASE в $BASE невозможен — создайте рабочую ветку (--branch)"
 
 PYTHON_BIN="${GH_PYTHON:-python3}"
-command -v "$PYTHON_BIN" >/dev/null 2>&1 || die "не найден python3 (нужен для GitHub API)"
+python_api_ok() {
+    "$1" - <<'PY' >/dev/null 2>&1
+import urllib.request
+urllib.request.urlopen('https://api.github.com', timeout=8).read(1)
+PY
+}
+if ! command -v "$PYTHON_BIN" >/dev/null 2>&1 || ! python_api_ok "$PYTHON_BIN"; then
+    for candidate in "$ROOT/.venv/bin/python" "$HOME/Hermes/venvs/bgitu/bin/python" python3.11; do
+        case "$candidate" in
+            */*) [ -x "$candidate" ] || continue ;;
+            *) command -v "$candidate" >/dev/null 2>&1 || continue ;;
+        esac
+        if python_api_ok "$candidate"; then
+            PYTHON_BIN="$candidate"
+            break
+        fi
+    done
+fi
+command -v "$PYTHON_BIN" >/dev/null 2>&1 || die "не найден python с рабочими SSL-сертификатами (нужен для GitHub API; задайте GH_PYTHON)"
 
 if [ -z "$MESSAGE" ]; then
     MESSAGE="chore: синхронизация $(date '+%Y-%m-%d %H:%M')"
