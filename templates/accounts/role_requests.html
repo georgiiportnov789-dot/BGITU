@@ -1,12 +1,95 @@
 {% extends 'base.html' %}
+{% load bgitu %}
+
 {% block title %}Заявки на роли{% endblock %}
+
 {% block content %}
-<header class="page-head">
-  <p class="mono dim">личный кабинет</p>
-  <h1>Заявки на роли</h1>
-  <p>Очередь заявок на изменение роли.</p>
+<div class="view view--requests">
+
+<header class="page-head page-head--row">
+  <div>
+    <p class="mono dim">личный кабинет</p>
+    <h1>Заявки на роли</h1>
+    <p>{% if can_review %}Очередь заявок на изменение роли: обоснование, решение и комментарий проверяющего.{% else %}Заявки, которые вы отправили, и решения по ним.{% endif %}</p>
+  </div>
+  <div class="action-row">
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:roles' %}">К ролям</a>
+  </div>
 </header>
+
 <section class="panel">
-  {% include 'partials/empty.html' with empty_title="Раздел в разработке" empty_hint="Здесь будет список заявок с решением и историей." empty_icon="students" %}
+  <div class="panel__head">
+    <div class="panel__title">
+      <span class="panel__num mono">01</span>
+      <h2>{% if can_review %}Очередь заявок{% else %}История заявок{% endif %}</h2>
+    </div>
+    <span class="mono dim">{% if pending_count %}на рассмотрении: {{ pending_count }}{% else %}нет нерассмотренных{% endif %}</span>
+  </div>
+
+  {% if requests %}
+  <div class="table-wrap">
+    <table class="data-table requests-table">
+      <thead>
+        <tr>
+          {% if can_review %}<th>Пользователь</th>{% endif %}
+          <th>Роль</th>
+          <th>Обоснование</th>
+          <th>Создана</th>
+          <th>Статус</th>
+          <th>Решение</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+        <tr{% if req.status == 'pending' %} class="requests-row--pending"{% endif %}>
+          {% if can_review %}
+          <td>
+            <span class="requests-person">
+              <a class="requests-person__name" href="{% url 'accounts:user_profile' req.user_id %}">{{ req.user|fio }}</a>
+              <span class="cell-sub">@{{ req.user.username }}</span>
+            </span>
+          </td>
+          {% endif %}
+          <td class="requests-role"><span class="badge{% if req.role.is_developer %} badge--accent{% endif %}">{{ req.role.name }}</span></td>
+          <td class="requests-comment">{{ req.comment|default:'—' }}</td>
+          <td class="mono">{{ req.created_at|date:'d.m.Y H:i' }}</td>
+          <td><span class="badge{% if req.status == 'approved' %} badge--accent{% elif req.status == 'rejected' %} badge--warn{% endif %}">{{ req.get_status_display }}</span></td>
+          <td class="requests-decision">
+            {% if req.status == 'pending' %}
+              {% if can_review %}
+              <form class="request-review" method="post" action="{% url 'accounts:role_request_review' req.id 'approve' %}">
+                {% csrf_token %}
+                <label class="visually-hidden" for="review-comment-{{ req.id }}">Комментарий к решению</label>
+                <input class="input request-review__comment" id="review-comment-{{ req.id }}" type="text" name="review_comment" maxlength="1000" autocomplete="off" placeholder="Комментарий к решению">
+                <div class="request-review__actions">
+                  <button class="btn btn--accent btn--sm" type="submit">Одобрить</button>
+                  <button class="btn btn--ghost btn--sm" type="submit" formaction="{% url 'accounts:role_request_review' req.id 'reject' %}">Отклонить</button>
+                </div>
+              </form>
+              {% else %}
+              <span class="dim">ожидает решения</span>
+              {% endif %}
+            {% else %}
+            <div class="requests-review">
+              <span>{{ req.reviewed_by|fio|default:'—' }}</span>
+              <span class="mono dim">{{ req.reviewed_at|date:'d.m.Y H:i'|default:'—' }}</span>
+              {% if req.review_comment %}<p class="requests-review__comment">{{ req.review_comment }}</p>{% endif %}
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {% if can_review %}
+    {% include 'partials/empty.html' with empty_title="Заявок нет" empty_hint="Как только студент или сотрудник запросит роль, заявка появится здесь." empty_icon="students" %}
+    {% else %}
+    {% include 'partials/empty.html' with empty_title="Заявок пока нет" empty_hint="Откройте раздел «Роли» и отправьте заявку на нужную роль — она появится здесь." empty_icon="students" %}
+    {% endif %}
+  {% endif %}
 </section>
+
+</div>
 {% endblock %}

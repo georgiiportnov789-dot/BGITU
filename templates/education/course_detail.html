@@ -47,6 +47,7 @@
     {% endif %}
   </div>
 
+  <p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
@@ -90,6 +91,7 @@
     {% endif %}
   </div>
 
+  <p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
   <div class="table-wrap">
     <table class="data-table">
       <tbody>
@@ -133,6 +135,7 @@
     <span class="mono dim">{{ assignments|length }}</span>
   </div>
   {% if assignments %}
+  <p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
@@ -192,6 +195,7 @@
     </div>
     <span class="mono dim">{{ submissions_to_review|length }}</span>
   </div>
+  <p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
   <div class="table-wrap">
     <table class="data-table">
       <thead><tr><th>Студент</th><th>Задание</th><th class="mono">Сдано</th><th>Комментарий</th><th></th></tr></thead>
@@ -256,3 +260,4 @@
 
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% asset 'js/scroll-hint.js' %}" defer></script>{% endblock %}

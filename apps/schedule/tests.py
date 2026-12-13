@@ -191,6 +191,9 @@ class ScheduleImportTests(TestCase):
         # Только блок 01: у блока 03 (преподаватель) своя таблица и своя колонка «сегодня».
         html = response.content.decode().split('sched-panel--teacher')[0]
         today = date.today()
+        if today.weekday() > 5:
+            # Сетка занятий — Пн–Сб: в воскресенье колонки «сегодня» нет.
+            self.skipTest('в воскресенье занятий в сетке нет')
         short = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][today.weekday()]
         self.assertRegex(
             html,

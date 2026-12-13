@@ -1,12 +1,176 @@
 {% extends 'base.html' %}
+{% load bgitu %}
+
 {% block title %}Роли{% endblock %}
+
 {% block content %}
-<header class="page-head">
-  <p class="mono dim">личный кабинет</p>
-  <h1>Роли</h1>
-  <p>Роль в системе и права, которые она даёт.</p>
+<div class="view view--roles">
+
+<header class="page-head page-head--row">
+  <div>
+    <p class="mono dim">личный кабинет</p>
+    <h1>Роли</h1>
+    <p>Роль определяет, какие разделы и данные доступны в кабинете. Основную роль назначает учебный офис, дополнительную можно запросить здесь.</p>
+  </div>
+  {% if can_manage_roles or can_approve_roles %}
+  <div class="action-row">
+    {% if can_manage_roles %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:role_create' %}">Новая роль</a>
+    {% endif %}
+    {% if can_approve_roles %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:role_requests' %}">Заявки на роли{% if pending_count %} <span class="badge badge--accent">{{ pending_count }}</span>{% endif %}</a>
+    {% endif %}
+  </div>
+  {% endif %}
 </header>
+
 <section class="panel">
-  {% include 'partials/empty.html' with empty_title="Раздел в разработке" empty_hint="Пока роль назначает администратор — самостоятельные заявки появятся позже." empty_icon="students" %}
+  <div class="panel__head">
+    <div class="panel__title">
+      <span class="panel__num mono">01</span>
+      <h2>Моя роль</h2>
+    </div>
+    <span class="mono dim">доступ по роли</span>
+  </div>
+
+  {% if profile %}
+  <div class="roles-mine">
+    <div class="roles-mine__main">
+      <p class="roles-mine__label mono dim">текущая роль</p>
+      {% with primary=profile.primary_role %}
+      {% if primary %}
+      <p class="roles-mine__name">{{ primary.name }}</p>
+      <p class="roles-mine__desc">{% if primary.description %}{{ primary.description }}{% else %}Описание роли пока не заполнено.{% endif %}</p>
+      {% else %}
+      <p class="roles-mine__name dim">Роль не назначена</p>
+      <p class="roles-mine__desc">Обратитесь в учебный офис: роль назначает сотрудник с правом управления пользователями.</p>
+      {% endif %}
+      {% endwith %}
+    </div>
+    <div class="roles-mine__side">
+      <p class="roles-mine__label mono dim">все роли профиля</p>
+      <div class="roles-mine__badges">
+        {% for role in profile.all_roles %}
+        <span class="badge{% if role.is_developer %} badge--accent{% endif %}">{{ role.name }}</span>
+        {% empty %}
+        <span class="dim">роли пока нет</span>
+        {% endfor %}
+      </div>
+      {% if profile.group %}<p class="roles-mine__note mono dim">группа: {{ profile.group.code }}</p>{% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="roles-mine__desc">Профиль ещё не создан. Роль назначит сотрудник учебного офиса.</p>
+  {% endif %}
 </section>
+
+<section class="panel">
+  <div class="panel__head">
+    <div class="panel__title">
+      <span class="panel__num mono">02</span>
+      <h2>Все роли</h2>
+    </div>
+    <span class="mono dim">всего: {{ roles|length }}</span>
+  </div>
+
+  {% with my_roles=profile.all_roles %}
+  <div class="roles-grid">
+    {% for role in roles %}
+    <article class="roles-card{% if role in my_roles %} roles-card--current{% endif %}">
+      <div class="roles-card__head">
+        <h3 class="roles-card__name">{{ role.name }}</h3>
+        {% if role in my_roles %}
+        <span class="badge badge--accent">ваша роль</span>
+        {% endif %}
+      </div>
+      <p class="roles-card__desc">{% if role.description %}{{ role.description }}{% else %}Описание пока не заполнено.{% endif %}</p>
+      <p class="roles-card__meta mono dim">пользователей: {{ role.users_count }}</p>
+      <div class="roles-card__perms">
+        {% for perm in role.permission_list %}
+        <span class="badge">{{ perm }}</span>
+        {% empty %}
+        <span class="roles-card__noperms mono dim">без особых прав</span>
+        {% endfor %}
+      </div>
+
+      {% if role in my_roles %}
+      <p class="roles-card__note mono dim">роль уже назначена</p>
+      {% endif %}
+
+      {% if role not in my_roles %}
+      {% comment %}
+        Заявка уже на рассмотрении: карточка показывает статус, а форма
+        запроса скрывается стилем (.roles-card:has(.roles-card__state)).
+        Дубль отклоняет и вьюха role_request_create.
+      {% endcomment %}
+      {% for req in my_requests %}{% if req.role_id == role.id and req.status == 'pending' %}
+      <p class="roles-card__state mono">заявка на рассмотрении · {{ req.created_at|date:'d.m.Y' }}</p>
+      {% endif %}{% endfor %}
+      <form class="roles-card__request" method="post" action="{% url 'accounts:role_request_create' role.id %}">
+        {% csrf_token %}
+        <label class="roles-card__field" for="role-comment-{{ role.id }}">
+          <span class="mono dim">комментарий</span>
+          <input class="input" id="role-comment-{{ role.id }}" type="text" name="comment" maxlength="1000" autocomplete="off" placeholder="Зачем нужна роль">
+        </label>
+        <button class="btn btn--ghost btn--sm" type="submit">Запросить роль</button>
+      </form>
+      {% endif %}
+    </article>
+    {% empty %}
+    <p class="roles-card__desc">Ролей пока нет.</p>
+    {% endfor %}
+  </div>
+  {% endwith %}
+</section>
+
+<section class="panel">
+  <div class="panel__head">
+    <div class="panel__title">
+      <span class="panel__num mono">03</span>
+      <h2>Мои заявки</h2>
+    </div>
+    {% if can_approve_roles %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:role_requests' %}">Все заявки</a>
+    {% endif %}
+  </div>
+
+  {% if my_requests %}
+  <div class="table-wrap">
+    <table class="data-table roles-table">
+      <thead>
+        <tr>
+          <th>Роль</th>
+          <th>Статус</th>
+          <th>Создана</th>
+          <th>Решение</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in my_requests %}
+        <tr>
+          <td class="roles-table__role"><span class="badge{% if req.role.is_developer %} badge--accent{% endif %}">{{ req.role.name }}</span></td>
+          <td><span class="badge{% if req.status == 'approved' %} badge--accent{% elif req.status == 'rejected' %} badge--warn{% endif %}">{{ req.get_status_display }}</span></td>
+          <td class="mono">{{ req.created_at|date:'d.m.Y H:i' }}</td>
+          <td class="roles-table__decision">
+            {% if req.status == 'pending' %}
+            <span class="dim">ожидает решения</span>
+            {% else %}
+            <div class="roles-table__review">
+              <span>{{ req.reviewed_by|fio|default:'—' }}</span>
+              <span class="mono dim">{{ req.reviewed_at|date:'d.m.Y H:i'|default:'—' }}</span>
+              {% if req.review_comment %}<p class="roles-table__note">{{ req.review_comment }}</p>{% endif %}
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {% include 'partials/empty.html' with empty_title="Заявок пока нет" empty_hint="Выберите роль в списке выше и отправьте заявку — решение появится здесь." empty_icon="students" %}
+  {% endif %}
+</section>
+
+</div>
 {% endblock %}

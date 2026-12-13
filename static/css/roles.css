@@ -1,0 +1,166 @@
+/* Раздел «Роли» и «Заявки на роли»: карточки ролей, форма запроса и
+   таблицы заявок с решением. Базовые компоненты (.panel, .btn, .badge,
+   .data-table, .table-wrap, .empty) берутся из components.css и
+   cabinet.css — здесь только раскладка раздела. */
+
+/* ---------- Моя роль ---------- */
+.roles-mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: start;
+}
+.roles-mine__main { min-width: 0; }
+.roles-mine__label {
+  margin: 0 0 6px;
+  color: var(--text-faint);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.roles-mine__name {
+  margin: 0 0 8px;
+  font: 600 clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem)/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.roles-mine__desc {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.roles-mine__side {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.roles-mine__badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.roles-mine__note { margin: 4px 0 0; }
+
+/* ---------- Сетка ролей ---------- */
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.roles-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+}
+.roles-card--current {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line-strong));
+  background: color-mix(in oklab, var(--accent-soft) 30%, var(--bg));
+}
+.roles-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.roles-card__name {
+  margin: 0;
+  font: 600 1.0625rem/1.3 var(--font-text);
+  overflow-wrap: anywhere;
+}
+.roles-card__desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.roles-card__meta { margin: 0; }
+.roles-card__perms { display: flex; flex-wrap: wrap; gap: 6px; }
+.roles-card__noperms { font-size: 0.75rem; }
+.roles-card__note { margin: auto 0 0; padding-top: 12px; }
+.roles-card__state {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.roles-card__request {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.roles-card__field { display: grid; gap: 5px; }
+.roles-card__request .input { min-height: 38px; font-size: 0.875rem; }
+.roles-card__request .btn { justify-self: start; }
+/* По роли уже есть нерассмотренная заявка — повторная форма не нужна. */
+.roles-card:has(.roles-card__state) .roles-card__request { display: none; }
+
+/* ---------- Таблицы заявок ---------- */
+.roles-table { min-width: 620px; }
+.roles-table__role { white-space: nowrap; }
+.roles-table__decision { min-width: 220px; }
+.roles-table__review { display: grid; gap: 2px; min-width: 0; }
+.roles-table__note {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.requests-table { min-width: 900px; }
+.requests-table td.mono,
+.roles-table td.mono { white-space: nowrap; }
+.requests-row--pending td { background: color-mix(in oklab, var(--accent) 4%, transparent); }
+.requests-person { display: grid; gap: 2px; min-width: 150px; }
+.requests-person__name {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.requests-person__name:hover { color: var(--accent-text); }
+.requests-comment {
+  min-width: 220px;
+  max-width: 380px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.requests-review { display: grid; gap: 2px; min-width: 0; }
+.requests-review__comment {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Форма решения в строке заявки: поле и две кнопки.
+   position: relative — чтобы скрытая подпись поля (visually-hidden)
+   отсчитывалась от формы и не растягивала документ на мобильном. */
+.requests-decision { min-width: 260px; }
+.request-review { position: relative; display: grid; gap: 8px; min-width: 250px; }
+.request-review__comment { min-height: 38px; font-size: 0.8125rem; }
+.request-review__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.request-review__actions .btn--sm { min-height: 38px; padding-inline: 1em; }
+
+@media (max-width: 900px) {
+  .roles-mine { grid-template-columns: 1fr; }
+  .roles-mine__side {
+    padding-top: 16px;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+@media (max-width: 640px) {
+  .roles-grid { grid-template-columns: 1fr; }
+}

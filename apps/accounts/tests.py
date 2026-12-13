@@ -556,3 +556,79 @@ class AccessKeyTests(TestCase):
         with self.assertRaises(CommandError):
             call_command('dev_key', stdout=StringIO())
         self.assertFalse(AccessKey.objects.exists())
+
+
+class RolePagesTests(TestCase):
+    """Экран ролей и заявок: формы запроса и решения видны по правам."""
+
+    def setUp(self):
+        self.student_role = Role.objects.create(code='student', name='Студент', can_upload_works=True)
+        self.teacher_role = Role.objects.create(
+            code='teacher', name='Преподаватель', can_create_courses=True, can_grade=True
+        )
+        self.dean_role = Role.objects.create(
+            code='dean', name='Деканат', can_manage_users=True, can_approve_roles=True
+        )
+        self.admin_role = Role.objects.create(
+            code='admin', name='Администратор',
+            can_manage_users=True, can_manage_roles=True, can_approve_roles=True,
+        )
+
+        self.student = self.make_user('page-student', self.student_role)
+        self.dean = self.make_user('page-dean', self.dean_role)
+        self.admin = self.make_user('page-admin', self.admin_role)
+
+    def make_user(self, username, role):
+        user = User.objects.create_user(
+            username=username, password='demo12345', first_name='Тест', last_name=username
+        )
+        user.profile.role = role
+        user.profile.save()
+        return user
+
+    def test_roles_page_offers_request_form_to_student(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('accounts:roles'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Студент')
+        self.assertContains(response, 'Преподаватель')
+        self.assertContains(response, 'Запросить роль')
+        self.assertContains(
+            response, reverse('accounts:role_request_create', args=[self.teacher_role.id])
+        )
+        # пункт «Заявки» в меню — только тем, кто рассматривает заявки
+        self.assertNotContains(response, 'data-href="/role-requests/"')
+
+    def test_roles_page_has_new_role_link_for_admin(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('accounts:roles'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Новая роль')
+        self.assertContains(response, reverse('accounts:role_create'))
+        self.assertContains(response, 'data-href="/role-requests/"')
+
+    def test_role_requests_page_has_review_buttons_for_dean(self):
+        RoleRequest.objects.create(user=self.student, role=self.teacher_role, comment='Веду практику')
+        self.client.force_login(self.dean)
+        response = self.client.get(reverse('accounts:role_requests'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Одобрить')
+        self.assertContains(response, 'Отклонить')
+        self.assertContains(response, 'Веду практику')
+        self.assertContains(response, 'page-student')
+
+    def test_role_requests_page_hides_foreign_requests_from_student(self):
+        RoleRequest.objects.create(user=self.student, role=self.teacher_role, comment='Веду практику')
+        other = self.make_user('page-other', self.student_role)
+        RoleRequest.objects.create(user=other, role=self.admin_role, comment='Чужая заявка')
+
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('accounts:role_requests'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Веду практику')
+        self.assertNotContains(response, 'Чужая заявка')
+        self.assertNotContains(response, 'Одобрить')

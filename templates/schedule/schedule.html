@@ -3,6 +3,7 @@
 {% load bgitu %}
 {% block title %}Расписание{% endblock %}
 {% block content %}
+<h1 class="visually-hidden">Расписание</h1>
 
 {% if can_import %}
 <!-- Обновление расписания: файл с bgitu.ru подгружается из модального окна -->
@@ -108,3 +109,4 @@
         data-fragment-url="{% url 'schedule:fragment' %}"
         data-page-url="{{ page_url }}"></script>
 {% endblock %}
+{% block scripts %}<script src="{% asset 'js/scroll-hint.js' %}" defer></script>{% endblock %}

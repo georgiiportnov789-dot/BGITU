@@ -176,6 +176,7 @@
   </div>
 
   {% if profiles %}
+  <p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
   <div class="table-wrap">
     <table class="data-table users-table">
       <thead>
@@ -236,4 +237,5 @@
 </div>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/users.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/users.js' %}"></script>
+<script src="{% static 'js/scroll-hint.js' %}" defer></script>{% endblock %}
