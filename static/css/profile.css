@@ -1370,6 +1370,17 @@
   .profile-study__verdict { text-align: left; }
 }
 
+/* Тап-зоны на телефоне: ссылка дисциплины и заголовок билета не ниже 44 px (WCAG 2.5.5).
+   На десктопе правила не применяются — там инлайновые ссылки остаются компактными. */
+@media (max-width: 700px) {
+  .profile-study__title {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .profile-ticket__summary { min-height: 44px; }
+}
+
 @keyframes profile-reveal {
   from {
     opacity: 0;

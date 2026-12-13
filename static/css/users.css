@@ -690,3 +690,16 @@
   .users-sort,
   .users-dir { grid-column: 1 / -1; }
 }
+
+/* Сортировка в шапке таблицы: на телефоне тап-зона ссылки не меньше 44 px
+   (WCAG 2.5.5). Инлайн-флекс не растягивает ячейку по ширине — строка
+   шапки просто становится выше. */
+@media (max-width: 700px) {
+  .users-sort-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 2px;
+  }
+}

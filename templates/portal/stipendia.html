@@ -68,6 +68,7 @@
     </div>
     <span class="mono dim">{{ forecast.form_label|default:'форма обучения не указана' }}{% if forecast.course %} · {{ forecast.course }} курс{% endif %}</span>
   </div>
+  <p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
   <div class="table-wrap">
     <table class="data-table stip-check">
       <thead>
@@ -129,6 +130,7 @@
     </div>
     <a class="link-btn mono" href="{{ source_url }}" target="_blank" rel="noopener">bgitu.ru · стипендии</a>
   </div>
+  <p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
@@ -164,6 +166,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{% asset 'js/scroll-hint.js' %}" defer></script>
 <script>
 (() => {
   const adds = [...document.querySelectorAll('[data-stip-add]')];

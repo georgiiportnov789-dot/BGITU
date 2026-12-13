@@ -1,7 +1,8 @@
 // Подсказка «таблица шире окна» показывается только когда таблица реально прокручивается.
 (function () {
+  var SCROLLERS = '.table-wrap, .sched-scroll';
   function sync() {
-    document.querySelectorAll('.table-wrap').forEach(function (wrap) {
+    document.querySelectorAll(SCROLLERS).forEach(function (wrap) {
       var hint = wrap.previousElementSibling;
       if (!hint || !hint.classList.contains('scroll-hint')) return;
       var scrolls = wrap.scrollWidth - wrap.clientWidth > 2;
@@ -15,6 +16,8 @@
   }
   window.addEventListener('resize', sync);
   window.addEventListener('load', sync);
+  // Расписание заменяет блоки по AJAX — пересчитываем после каждой подмены.
+  document.addEventListener('schedule:updated', sync);
 })();
 
 // Шапка «закреплена» — включаем тень под ней только когда содержимое реально уехало.

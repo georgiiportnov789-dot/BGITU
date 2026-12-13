@@ -6,7 +6,12 @@
   занятий (schedule/_sched_card.html) не дублируются. Drag/свайп недель
   (data-week-grid) — только у блока группы: у преподавателя своя таблица,
   и листать неделю жестом по ней не нужно.
+
+  Подсказка о прокрутке стоит вплотную перед .sched-scroll: scroll-hint.js
+  включает её только при реальном переполнении, поэтому на десктопе и в
+  блоке преподавателя, где таблица помещается, она не видна.
 {% endcomment %}
+<p class="scroll-hint">→ таблица шире окна, прокручивается вбок</p>
 <div class="sched-scroll"{% if mode != 'teacher' %} data-week-grid{% endif %}>
   <div class="sched-table" style="--pairs: {{ grid|length }}">
     <div class="sched-head">

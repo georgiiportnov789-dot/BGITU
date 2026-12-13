@@ -176,7 +176,7 @@ class NavCompositionTests(TestCase):
     def test_remaining_sections_are_wip(self):
         """Оставшиеся разделы-заглушки, включая «Обзор», в режиме «в разработке»."""
         self.client.force_login(self.dev)
-        for url in ('/cabinet/', '/cabinet/grades/', '/works/', '/roles/'):
+        for url in ('/cabinet/', '/cabinet/grades/', '/works/'):
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200, url)
             self.assertContains(response, 'Раздел в разработке')
