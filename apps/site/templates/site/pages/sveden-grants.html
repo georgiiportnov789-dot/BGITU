@@ -1,0 +1,42 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Стипендии и меры поддержки</span></nav>
+    <p class="tag mono"><i></i>Подраздел 9 из 14</p>
+    <h1 id="ph">Стипендии и <span class="hl" data-scramble>меры поддержки</span></h1>
+    <p class="page-hero__lead">Виды стипендий и условия их назначения, меры социальной поддержки обучающихся, общежития и плата за проживание.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="grant" aria-labelledby="grant-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="grant-h">01 — Стипендии и поддержка</h2><a class="mono dim" href="{% url 'site:scholarships' %}">калькулятор стипендии</a></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Локальный нормативный акт, которым регламентируется наличие и условия предоставления стипендий</td><td itemprop="localAct">документ не загружен</td></tr>
+      <tr><td>Предоставление стипендий обучающимся</td><td itemprop="grant">государственная академическая стипендия; государственная социальная стипендия; повышенная государственная академическая стипендия; стипендии Президента РФ и Правительства РФ</td></tr>
+      <tr><td>Меры социальной поддержки обучающихся</td><td itemprop="support">материальная поддержка нуждающимся обучающимся; поддержка отдельных категорий обучающихся в соответствии с законодательством Российской Федерации</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="hostel" aria-labelledby="hostel-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="hostel-h">02 — Общежития и интернаты</h2><a class="mono dim" href="{% url 'site:campus' %}">кампус</a></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Количество общежитий</td><td itemprop="hostelInfo">4</td></tr>
+      <tr><td>Количество мест в общежитиях</td><td itemprop="hostelNum">не заполнено</td></tr>
+      <tr><td>Количество жилых помещений в общежитии, приспособленных для использования инвалидами и лицами с ОВЗ</td><td itemprop="hostelNumOvz">не заполнено</td></tr>
+      <tr><td>Количество интернатов</td><td itemprop="interInfo">0</td></tr>
+      <tr><td>Количество мест в интернатах</td><td itemprop="interNum">отсутствуют</td></tr>
+      <tr><td>Количество жилых помещений в интернате, приспособленных для использования инвалидами и лицами с ОВЗ</td><td itemprop="interNumOvz">отсутствуют</td></tr>
+      <tr><td>Формирование платы за проживание в общежитии</td><td itemprop="localActObSt">документ не загружен</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

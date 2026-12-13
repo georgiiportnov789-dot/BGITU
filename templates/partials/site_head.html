@@ -9,10 +9,58 @@
 
     <nav class="nav" aria-label="Основное">
       <ul>
-        <li><a href="{% url 'site:university' %}"{% if nav_section == 'university' %} aria-current="page"{% endif %}>Университет</a></li>
-        <li><a href="{% url 'site:admission' %}"{% if nav_section == 'admission' %} aria-current="page"{% endif %}>Поступающим</a></li>
-        <li><a href="{% url 'site:student' %}"{% if nav_section == 'student' %} aria-current="page"{% endif %}>Студенту</a></li>
-        <li><a href="{% url 'site:science' %}"{% if nav_section == 'science' %} aria-current="page"{% endif %}>Наука</a></li>
+        <li class="has-sub">
+          <a href="{% url 'site:university' %}"{% if nav_section == 'university' %} aria-current="page"{% endif %}>Университет</a>
+          <div class="subnav subnav--wide">
+            <div class="subnav__col">
+              <p class="subnav__h">Об университете</p>
+              <a href="{% url 'site:university' %}">Университет</a>
+              <a href="{% url 'site:institutes' %}">Институты и подразделения</a>
+              <a href="{% url 'site:campus' %}">Кампус</a>
+              <a href="{% url 'site:garden' %}">Ботанический сад и лесхоз</a>
+              <a href="{% url 'site:docs' %}">Документы и бланки</a>
+              <a href="{% url 'site:press' %}">Пресс-центр</a>
+              <a href="{% url 'site:staff' %}">Сотрудникам</a>
+            </div>
+            <div class="subnav__col">
+              <a class="subnav__h subnav__h--link" href="{% url 'site:sveden' %}">Сведения об образовательной организации</a>
+              {% include 'partials/sveden_menu.html' %}
+            </div>
+          </div>
+        </li>
+        <li class="has-sub">
+          <a href="{% url 'site:admission' %}"{% if nav_section == 'admission' %} aria-current="page"{% endif %}>Поступающим</a>
+          <div class="subnav">
+            <a href="{% url 'site:admission' %}">Приёмная комиссия</a>
+            <a href="{% url 'site:programs' %}">Направления подготовки</a>
+            <a href="{% url 'site:target' %}">Целевое обучение</a>
+            <a href="{% url 'site:school' %}">Школьникам</a>
+            <a href="{% url 'site:transfer' %}">Перевод и восстановление</a>
+            <a href="{% url 'site:paid' %}">Платное обучение</a>
+            <a href="{% url 'site:international' %}">Иностранным гражданам</a>
+          </div>
+        </li>
+        <li class="has-sub">
+          <a href="{% url 'site:student' %}"{% if nav_section == 'student' %} aria-current="page"{% endif %}>Студенту</a>
+          <div class="subnav">
+            <a href="{% url 'site:student' %}">Студенту</a>
+            <a href="{% url 'site:schedule' %}">Расписание и звонки</a>
+            <a href="{% url 'site:eos' %}">ЭОС и электронное обучение</a>
+            <a href="{% url 'site:scholarships' %}">Стипендии и поддержка</a>
+            <a href="{% url 'site:library' %}">Библиотека</a>
+            <a href="{% url 'site:life' %}">Студенческая жизнь</a>
+            <a href="{% url 'site:career' %}">Карьера и трудоустройство</a>
+            <a href="{% url 'site:dpo' %}">Дополнительное образование</a>
+            <a href="{% url 'site:help' %}">Помощь</a>
+          </div>
+        </li>
+        <li class="has-sub">
+          <a href="{% url 'site:science' %}"{% if nav_section == 'science' %} aria-current="page"{% endif %}>Наука</a>
+          <div class="subnav">
+            <a href="{% url 'site:science' %}">Наука и инновации</a>
+            <a href="{% url 'site:aspirantura' %}">Аспирантура</a>
+          </div>
+        </li>
         <li><a href="{% url 'site:news' %}"{% if nav_section == 'news' %} aria-current="page"{% endif %}>Новости</a></li>
         <li><a href="{% url 'site:contacts' %}"{% if nav_section == 'contacts' %} aria-current="page"{% endif %}>Контакты</a></li>
       </ul>
@@ -24,7 +72,10 @@
         <span>Поиск</span><kbd data-kbd>Ctrl K</kbd>
       </button>
 
-      <button class="theme-btn a11y-btn" type="button" popovertarget="a11y-pop" aria-label="Версия для слабовидящих">
+      {% comment %}itemprop="copy" — обязательный атрибут микроразметки «наличие версии для
+      слабовидящих» во всех подразделах /sveden/* (приказ Рособрнадзора № 1493). Стоит в общей
+      шапке, поэтому попадает на все страницы сайта сразу.{% endcomment %}
+      <button class="theme-btn a11y-btn" type="button" popovertarget="a11y-pop" aria-label="Версия для слабовидящих" itemprop="copy">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         <span>Доступность</span>
       </button>
@@ -44,10 +95,53 @@
 
 {% if nav_mode != 'cabinet' %}
 <nav class="menu" id="menu" hidden aria-label="Мобильное меню">
-  <a href="{% url 'site:university' %}">Университет</a>
-  <a href="{% url 'site:admission' %}">Поступающим</a>
-  <a href="{% url 'site:student' %}">Студенту</a>
-  <a href="{% url 'site:science' %}">Наука</a>
+  <details class="menu__grp"{% if nav_section == 'university' %} open{% endif %}>
+    <summary>Университет</summary>
+    <div class="menu__sub">
+      <a href="{% url 'site:university' %}">Об университете</a>
+      <a href="{% url 'site:institutes' %}">Институты и подразделения</a>
+      <a href="{% url 'site:campus' %}">Кампус</a>
+      <a href="{% url 'site:garden' %}">Ботанический сад и лесхоз</a>
+      <a href="{% url 'site:docs' %}">Документы и бланки</a>
+      <a href="{% url 'site:press' %}">Пресс-центр</a>
+      <a href="{% url 'site:staff' %}">Сотрудникам</a>
+      <a class="menu__sub-h" href="{% url 'site:sveden' %}">Сведения об образовательной организации</a>
+      {% include 'partials/sveden_menu.html' %}
+    </div>
+  </details>
+  <details class="menu__grp"{% if nav_section == 'admission' %} open{% endif %}>
+    <summary>Поступающим</summary>
+    <div class="menu__sub">
+      <a href="{% url 'site:admission' %}">Приёмная комиссия</a>
+      <a href="{% url 'site:programs' %}">Направления подготовки</a>
+      <a href="{% url 'site:target' %}">Целевое обучение</a>
+      <a href="{% url 'site:school' %}">Школьникам</a>
+      <a href="{% url 'site:transfer' %}">Перевод и восстановление</a>
+      <a href="{% url 'site:paid' %}">Платное обучение</a>
+      <a href="{% url 'site:international' %}">Иностранным гражданам</a>
+    </div>
+  </details>
+  <details class="menu__grp"{% if nav_section == 'student' %} open{% endif %}>
+    <summary>Студенту</summary>
+    <div class="menu__sub">
+      <a href="{% url 'site:student' %}">Студенту</a>
+      <a href="{% url 'site:schedule' %}">Расписание и звонки</a>
+      <a href="{% url 'site:eos' %}">ЭОС и электронное обучение</a>
+      <a href="{% url 'site:scholarships' %}">Стипендии и поддержка</a>
+      <a href="{% url 'site:library' %}">Библиотека</a>
+      <a href="{% url 'site:life' %}">Студенческая жизнь</a>
+      <a href="{% url 'site:career' %}">Карьера и трудоустройство</a>
+      <a href="{% url 'site:dpo' %}">Дополнительное образование</a>
+      <a href="{% url 'site:help' %}">Помощь</a>
+    </div>
+  </details>
+  <details class="menu__grp"{% if nav_section == 'science' %} open{% endif %}>
+    <summary>Наука</summary>
+    <div class="menu__sub">
+      <a href="{% url 'site:science' %}">Наука и инновации</a>
+      <a href="{% url 'site:aspirantura' %}">Аспирантура</a>
+    </div>
+  </details>
   <a href="{% url 'site:news' %}">Новости</a>
   <a href="{% url 'site:contacts' %}">Контакты</a>
   {% if user.is_authenticated %}

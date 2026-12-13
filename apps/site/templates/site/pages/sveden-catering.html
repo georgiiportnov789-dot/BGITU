@@ -1,0 +1,41 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Организация питания</span></nav>
+    <p class="tag mono"><i></i>Подраздел 14 из 14</p>
+    <h1 id="ph">Организация питания <span class="hl" data-scramble>и охрана здоровья</span></h1>
+    <p class="page-hero__lead">Объекты питания и объекты охраны здоровья обучающихся: наименование, адрес, площадь, количество мест и приспособленность для инвалидов и лиц с ОВЗ.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="meals" aria-labelledby="meals-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="meals-h">01 — Условия питания обучающихся</h2><span class="mono dim">/sveden/catering</span></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Наименование объекта</th><th>Адрес места нахождения</th><th>Площадь, м²</th><th>Количество мест</th><th>Приспособленность для инвалидов и лиц с ОВЗ</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="meals"><td itemprop="objName">Столовая учебного корпуса №1</td><td itemprop="objAddress">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="objSq">не заполнено</td><td itemprop="objCnt">не заполнено</td><td itemprop="objOvz">частично приспособлена</td></tr>
+        <tr itemscope itemprop="meals"><td itemprop="objName">Буфет учебного корпуса №2</td><td itemprop="objAddress">241037, г. Брянск, пр-т Ленина, д. 26</td><td itemprop="objSq">не заполнено</td><td itemprop="objCnt">не заполнено</td><td itemprop="objOvz">частично приспособлен</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="health" aria-labelledby="health-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="health-h">02 — Условия охраны здоровья обучающихся</h2><span class="mono dim">медицинское обслуживание</span></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Наименование объекта</th><th>Адрес места нахождения</th><th>Площадь, м²</th><th>Количество мест</th><th>Приспособленность для инвалидов и лиц с ОВЗ</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="health"><td itemprop="objName">Медицинский пункт</td><td itemprop="objAddress">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="objSq">не заполнено</td><td itemprop="objCnt">не заполнено</td><td itemprop="objOvz">частично приспособлен</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

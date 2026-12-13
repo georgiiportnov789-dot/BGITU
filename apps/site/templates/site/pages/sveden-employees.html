@@ -1,0 +1,31 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Педагогический состав</span></nav>
+    <p class="tag mono"><i></i>Подраздел 7 из 14</p>
+    <h1 id="ph">Педагогический <span class="hl" data-scramble>состав</span></h1>
+    <p class="page-hero__lead">Персональный состав педагогических работников по каждой реализуемой образовательной программе: должности, дисциплины, образование, степени, звания и стаж.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="staff" aria-labelledby="staff-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="staff-h">01 — Персональный состав</h2><span class="mono dim">/sveden/employees</span></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ф. И. О.</th><th>Должность</th><th>Преподаваемые дисциплины</th><th>Уровень образования, направление, квалификация</th><th>Учёная степень</th><th>Учёное звание</th><th>Повышение квалификации</th><th>Переподготовка</th><th>Стаж, лет</th><th>Образовательная программа</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="teachingStaff"><td itemprop="fio">Фамилия Имя Отчество</td><td itemprop="post">не заполнено</td><td itemprop="teachingDiscipline">не заполнено</td><td itemprop="teachingLevel">не заполнено</td><td itemprop="degree">не заполнено</td><td itemprop="academStat">не заполнено</td><td itemprop="qualification">не заполнено</td><td itemprop="profDevelopment">не заполнено</td><td itemprop="specExperience">не заполнено</td><td itemprop="teachingOp">09.03.04 Программная инженерия</td></tr>
+        <tr itemscope itemprop="teachingStaff"><td itemprop="fio">Фамилия Имя Отчество</td><td itemprop="post">не заполнено</td><td itemprop="teachingDiscipline">не заполнено</td><td itemprop="teachingLevel">не заполнено</td><td itemprop="degree">не заполнено</td><td itemprop="academStat">не заполнено</td><td itemprop="qualification">не заполнено</td><td itemprop="profDevelopment">не заполнено</td><td itemprop="specExperience">не заполнено</td><td itemprop="teachingOp">35.03.01 Лесное дело</td></tr>
+        <tr itemscope itemprop="teachingStaff"><td itemprop="fio">Фамилия Имя Отчество</td><td itemprop="post">не заполнено</td><td itemprop="teachingDiscipline">не заполнено</td><td itemprop="teachingLevel">не заполнено</td><td itemprop="degree">не заполнено</td><td itemprop="academStat">не заполнено</td><td itemprop="qualification">не заполнено</td><td itemprop="profDevelopment">не заполнено</td><td itemprop="specExperience">не заполнено</td><td itemprop="teachingOp">08.03.01 Строительство</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:20px">Таблица приведена как заготовка со структурой и микроразметкой. Сведения о конкретных педагогических работниках не заполняются до получения данных от управления кадров университета.</p>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

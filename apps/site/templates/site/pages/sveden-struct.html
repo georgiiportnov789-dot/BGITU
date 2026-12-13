@@ -1,0 +1,57 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Структура и органы управления</span></nav>
+    <p class="tag mono"><i></i>Подраздел 2 из 14</p>
+    <h1 id="ph">Структура и <span class="hl" data-scramble>органы управления</span></h1>
+    <p class="page-hero__lead">Органы управления университетом, институты, факультет, колледж и военный учебный центр — с руководителями, адресами и контактами.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="upr" aria-labelledby="upr-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="upr-h">01 — Органы управления</h2><span class="mono dim">/sveden/struct</span></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Наименование</th><th>Руководитель</th><th>Должность</th><th>Место нахождения</th><th>Сайт</th><th>E-mail</th><th>Положение</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Конференция работников и обучающихся</td><td itemprop="fio">Егорушкин Валерий Алексеевич</td><td itemprop="post">Председатель</td><td itemprop="addressStr">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="site">bgitu.ru</td><td itemprop="email">mail@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Учёный совет</td><td itemprop="fio">Егорушкин Валерий Алексеевич</td><td itemprop="post">Председатель учёного совета</td><td itemprop="addressStr">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="site">bgitu.ru</td><td itemprop="email">mail@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Ректорат</td><td itemprop="fio">Егорушкин Валерий Алексеевич</td><td itemprop="post">Ректор</td><td itemprop="addressStr">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="site">bgitu.ru</td><td itemprop="email">mail@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="podr" aria-labelledby="podr-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="podr-h">02 — Структурные подразделения</h2><a class="mono dim" href="{% url 'site:institutes' %}">подробно об институтах</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Наименование</th><th>Руководитель</th><th>Должность</th><th>Место нахождения</th><th>Сайт</th><th>E-mail</th><th>Положение</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Институт лесного комплекса, ландшафтной архитектуры, транспорта и экологии</td><td itemprop="fio">Нартов Дмитрий Иванович</td><td itemprop="post">Директор института</td><td itemprop="addressStr">241037, г. Брянск, пр-т Ленина, д. 26</td><td itemprop="site">bgitu.ru</td><td itemprop="email">mail@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Строительный институт</td><td itemprop="fio">Курбатская Наталья Александровна</td><td itemprop="post">Директор института</td><td itemprop="addressStr">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="site">bgitu.ru</td><td itemprop="email">str@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Инженерно-экономический институт</td><td itemprop="fio">Жиленкова Елена Петровна</td><td itemprop="post">Директор института</td><td itemprop="addressStr">241037, г. Брянск, пр-т Ленина, д. 26</td><td itemprop="site">bgitu.ru</td><td itemprop="email">ie-institut@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Факультет общенаучной подготовки и повышения квалификации</td><td itemprop="fio">Коньшакова Светлана Александровна</td><td itemprop="post">Декан факультета</td><td itemprop="addressStr">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="site">bgitu.ru</td><td itemprop="email">mail@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Многопрофильный колледж</td><td itemprop="fio">Сиваков Владимир Викторович</td><td itemprop="post">Директор колледжа</td><td itemprop="addressStr">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="site">bgitu.ru</td><td itemprop="email">mail@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+        <tr itemscope itemprop="structOrgUprav"><td itemprop="name">Военный учебный центр</td><td itemprop="fio">не заполнено</td><td itemprop="post">Начальник центра</td><td itemprop="addressStr">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="site">bgitu.ru</td><td itemprop="email">mail@bgitu.ru</td><td itemprop="divisionClauseDocLink">документ не загружен</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section" id="fil" aria-labelledby="fil-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="fil-h">03 — Филиалы и представительства</h2><span class="mono dim">в том числе за пределами РФ</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr itemscope itemprop="filInfo"><td>Филиалы образовательной организации</td><td><span itemprop="nameFil">отсутствуют</span><span itemprop="fioFil" hidden>отсутствуют</span><span itemprop="postFil" hidden>отсутствуют</span><span itemprop="addressFil" hidden>отсутствуют</span><span itemprop="emailFil" hidden>отсутствуют</span><span itemprop="websiteFil" hidden>отсутствуют</span></td></tr>
+      <tr itemscope itemprop="repInfo"><td>Представительства образовательной организации</td><td><span itemprop="nameRep">отсутствуют</span><span itemprop="fioRep" hidden>отсутствуют</span><span itemprop="postRep" hidden>отсутствуют</span><span itemprop="addressRep" hidden>отсутствуют</span><span itemprop="emailRep" hidden>отсутствуют</span><span itemprop="websiteRep" hidden>отсутствуют</span></td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

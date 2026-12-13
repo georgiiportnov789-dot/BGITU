@@ -1,0 +1,31 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Вакантные места для приёма (перевода)</span></nav>
+    <p class="tag mono"><i></i>Подраздел 12 из 14</p>
+    <h1 id="ph">Вакантные места <span class="hl" data-scramble>для приёма и перевода</span></h1>
+    <p class="page-hero__lead">Количество вакантных мест для приёма и перевода обучающихся по направлениям подготовки, курсам, формам обучения и источникам финансирования.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="vacant" aria-labelledby="vacant-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="vacant-h">01 — Вакантные места</h2><a class="mono dim" href="{% url 'site:transfer' %}">перевод и восстановление</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Код</th><th>Наименование</th><th>Уровень</th><th>Программа, профиль</th><th>Курс</th><th>Форма</th><th>Федеральный бюджет</th><th>Бюджет субъекта РФ</th><th>Местный бюджет</th><th>С оплатой обучения</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="vacant"><td itemprop="eduCode">09.03.04</td><td itemprop="eduName">Программная инженерия</td><td itemprop="eduLevel">высшее образование — бакалавриат</td><td itemprop="eduProf">Разработка программно-информационных систем</td><td itemprop="eduCourse">2</td><td itemprop="eduForm">очная</td><td itemprop="numberBFVacant">не заполнено</td><td itemprop="numberBRVacant">0</td><td itemprop="numberBMVacant">0</td><td itemprop="numberPVacant">не заполнено</td></tr>
+        <tr itemscope itemprop="vacant"><td itemprop="eduCode">35.03.01</td><td itemprop="eduName">Лесное дело</td><td itemprop="eduLevel">высшее образование — бакалавриат</td><td itemprop="eduProf">Лесное хозяйство</td><td itemprop="eduCourse">2</td><td itemprop="eduForm">очная</td><td itemprop="numberBFVacant">не заполнено</td><td itemprop="numberBRVacant">0</td><td itemprop="numberBMVacant">0</td><td itemprop="numberPVacant">не заполнено</td></tr>
+        <tr itemscope itemprop="vacant"><td itemprop="eduCode">08.03.01</td><td itemprop="eduName">Строительство</td><td itemprop="eduLevel">высшее образование — бакалавриат</td><td itemprop="eduProf">Промышленное и гражданское строительство</td><td itemprop="eduCourse">2</td><td itemprop="eduForm">очная, заочная</td><td itemprop="numberBFVacant">не заполнено</td><td itemprop="numberBRVacant">0</td><td itemprop="numberBMVacant">0</td><td itemprop="numberPVacant">не заполнено</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:20px">В заготовке приведены три направления подготовки как образец. Полная таблица вакантных мест подлежит заполнению и обновляется по мере изменения.</p>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

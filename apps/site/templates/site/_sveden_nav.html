@@ -1,0 +1,7 @@
+{# Навигация по подразделам «Сведения об образовательной организации». Список строится из реестра PAGES. #}
+<section class="section section--raised" id="sveden-nav" aria-labelledby="sveden-nav-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="sveden-nav-h">Подразделы раздела</h2><a class="mono dim" href="{% url 'site:sveden' %}">раздел целиком</a></header>
+    <ul class="news">{% for p in pages %}{% if p.slug|slice:":7" == "sveden/" %}<li><a href="/{{ p.slug }}/"{% if p.name == page.name %} aria-current="page"{% endif %} data-s="Сведения об ОО" data-t="{{ p.title }}"><time class="mono">{{ p.slug|cut:"sveden/" }}</time><h3>{{ p.title }}</h3><span class="mono dim">{% if p.name == page.name %}вы здесь{% endif %}</span></a></li>{% endif %}{% endfor %}</ul>
+  </div>
+</section>

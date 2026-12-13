@@ -1,0 +1,86 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Образование</span></nav>
+    <p class="tag mono"><i></i>Подраздел 4 из 14</p>
+    <h1 id="ph">Образование <span class="hl" data-scramble>и программы</span></h1>
+    <p class="page-hero__lead">Реализуемые уровни образования, формы и нормативные сроки обучения, образовательные программы, научная деятельность и трудоустройство выпускников.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="levels" aria-labelledby="levels-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="levels-h">01 — Уровни, формы и сроки обучения</h2><a class="mono dim" href="{% url 'site:programs' %}">все направления</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Код</th><th>Наименование</th><th>Программа, профиль</th><th>Уровень</th><th>Форма</th><th>Срок</th><th>Дисциплины</th><th>Практики</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="eduAccred"><td itemprop="eduCode">09.03.04</td><td itemprop="eduName">Программная инженерия</td><td itemprop="eduProf">Разработка программно-информационных систем</td><td itemprop="eduLevel">высшее образование — бакалавриат</td><td itemprop="eduForm">очная</td><td itemprop="learningTerm">4 года</td><td itemprop="eduPred">учебный план не загружен</td><td itemprop="eduPrac">учебная, производственная, преддипломная</td></tr>
+        <tr itemscope itemprop="eduAccred"><td itemprop="eduCode">35.03.01</td><td itemprop="eduName">Лесное дело</td><td itemprop="eduProf">Лесное хозяйство</td><td itemprop="eduLevel">высшее образование — бакалавриат</td><td itemprop="eduForm">очная, заочная</td><td itemprop="learningTerm">4 года / 4 года 6 месяцев</td><td itemprop="eduPred">учебный план не загружен</td><td itemprop="eduPrac">учебная, производственная, преддипломная</td></tr>
+        <tr itemscope itemprop="eduAccred"><td itemprop="eduCode">08.03.01</td><td itemprop="eduName">Строительство</td><td itemprop="eduProf">Промышленное и гражданское строительство</td><td itemprop="eduLevel">высшее образование — бакалавриат</td><td itemprop="eduForm">очная, заочная</td><td itemprop="learningTerm">4 года / 4 года 6 месяцев</td><td itemprop="eduPred">учебный план не загружен</td><td itemprop="eduPrac">учебная, производственная, преддипломная</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:20px">В заготовке приведены три направления подготовки как образец. Полный перечень реализуемых образовательных программ подлежит заполнению.</p>
+  </div>
+</section>
+
+<section class="section section--raised" id="eldocs" aria-labelledby="eldocs-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="eldocs-h">02 — Сведения в форме электронных документов</h2><span class="mono dim">подписываются электронной подписью</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Языки, на которых осуществляется образование (обучение)</td><td itemprop="languageEl">русский</td></tr>
+      <tr><td>Численность обучающихся по реализуемым образовательным программам</td><td itemprop="eduChislenEl">документ не загружен</td></tr>
+      <tr><td>Результаты приёма по каждому направлению подготовки</td><td itemprop="eduPriemEl">документ не загружен</td></tr>
+      <tr><td>Результаты перевода, восстановления и отчисления</td><td itemprop="eduPerevodEl">документ не загружен</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section" id="op" aria-labelledby="op-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="op-h">03 — Образовательные программы</h2><span class="mono dim">по каждой программе</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody itemscope itemprop="eduOp">
+      <tr><td>Образовательная программа</td><td itemprop="opMain">документ не загружен</td></tr>
+      <tr><td>Учебный план</td><td itemprop="educationPlan">документ не загружен</td></tr>
+      <tr><td>Рабочие программы дисциплин</td><td itemprop="educationRpd">документы не загружены</td></tr>
+      <tr><td>Календарный учебный график</td><td itemprop="educationShedule">документ не загружен</td></tr>
+      <tr><td>Рабочие программы практик</td><td itemprop="eduPr">документы не загружены</td></tr>
+      <tr><td>Методические и иные документы, рабочая программа воспитания и календарный план воспитательной работы</td><td itemprop="methodology">документы не загружены</td></tr>
+    </tbody></table></div>
+    <div class="tbl-wrap" style="margin-top:20px"><table class="tbl"><tbody>
+      <tr itemscope itemprop="eduAdOp"><td>Адаптированные образовательные программы</td><td itemprop="opMain">отсутствуют</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="nir" aria-labelledby="nir-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="nir-h">04 — Научная деятельность</h2><a class="mono dim" href="{% url 'site:science' %}">раздел «Наука»</a></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody itemscope itemprop="eduNir">
+      <tr><td>Перечень научных направлений</td><td itemprop="perechenNir">лесное хозяйство и лесоинженерное дело; строительство и строительные материалы; транспортные процессы; информационные технологии; экономика и управление; экология</td></tr>
+      <tr><td>Название научного направления / научной школы</td><td itemprop="napravNir">Лесоводство и лесные культуры центральной России</td></tr>
+      <tr><td>Результаты научной (научно-исследовательской) деятельности</td><td itemprop="resultNir">не заполнено</td></tr>
+      <tr><td>Научно-исследовательская база</td><td itemprop="baseNir">научные лаборатории университета, ботанический сад им. Б. В. Гроздова, учебно-опытный лесхоз</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section" id="job" aria-labelledby="job-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="job-h">05 — Трудоустройство выпускников</h2><a class="mono dim" href="{% url 'site:career' %}">центр карьеры</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Образовательная программа</th><th>Выпускников прошлого учебного года</th><th>Трудоустроено</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="graduateJob"><td itemprop="eduName">Программная инженерия</td><td itemprop="v1">не заполнено</td><td itemprop="t1">не заполнено</td></tr>
+        <tr itemscope itemprop="graduateJob"><td itemprop="eduName">Лесное дело</td><td itemprop="v1">не заполнено</td><td itemprop="t1">не заполнено</td></tr>
+        <tr itemscope itemprop="graduateJob"><td itemprop="eduName">Строительство</td><td itemprop="v1">не заполнено</td><td itemprop="t1">не заполнено</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

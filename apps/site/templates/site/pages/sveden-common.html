@@ -1,0 +1,70 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Основные сведения</span></nav>
+    <p class="tag mono"><i></i>Подраздел 1 из 14</p>
+    <h1 id="ph">Основные <span class="hl" data-scramble>сведения</span></h1>
+    <p class="page-hero__lead">Наименование, дата создания, учредитель, место нахождения, режим работы и контакты университета, сведения о лицензии и государственной аккредитации.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="org" aria-labelledby="org-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="org-h">01 — Об организации</h2><span class="mono dim">/sveden/common</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Полное наименование образовательной организации</td><td itemprop="fullName">Федеральное государственное бюджетное образовательное учреждение высшего образования «Брянский государственный инженерно-технологический университет»</td></tr>
+      <tr><td>Сокращённое наименование</td><td itemprop="shortName">ФГБОУ ВО «БГИТУ»</td></tr>
+      <tr><td>Дата создания образовательной организации</td><td itemprop="regDate">03.07.1930</td></tr>
+      <tr><td>Адрес места нахождения</td><td itemprop="address">241037, Брянская область, г. Брянск, пр-т Станке Димитрова, д. 3</td></tr>
+      <tr><td>Режим и график работы</td><td itemprop="workTime">Понедельник — пятница, 8:30–17:00, перерыв 13:00–13:30. Суббота, воскресенье — выходные дни</td></tr>
+      <tr><td>Контактные телефоны</td><td itemprop="telephone">+7 (4832) 64-99-12</td></tr>
+      <tr><td>Адреса электронной почты</td><td itemprop="email">mail@bgitu.ru</td></tr>
+      <tr><td>Филиалы образовательной организации</td><td>отсутствуют</td></tr>
+      <tr><td>Представительства образовательной организации</td><td>отсутствуют</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="uchred" aria-labelledby="uchred-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="uchred-h">02 — Учредитель</h2><span class="mono dim">Минобрнауки России</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody itemscope itemprop="uchredLaw">
+      <tr><td>Наименование учредителя</td><td itemprop="nameUchred">Министерство науки и высшего образования Российской Федерации</td></tr>
+      <tr><td>Юридический адрес учредителя</td><td itemprop="addressUchred">125993, г. Москва, ул. Тверская, д. 11, стр. 1, ГСП-3</td></tr>
+      <tr><td>Контактные телефоны</td><td itemprop="telUchred">не заполнено</td></tr>
+      <tr><td>Адрес электронной почты</td><td itemprop="mailUchred">не заполнено</td></tr>
+      <tr><td>Адрес сайта в сети «Интернет»</td><td itemprop="websiteUchred"><a href="https://minobrnauki.gov.ru" target="_blank" rel="noopener">minobrnauki.gov.ru</a></td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section" id="license" aria-labelledby="license-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="license-h">03 — Лицензия и аккредитация</h2><span class="mono dim">выписки из реестров</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Лицензия на осуществление образовательной деятельности (выписка из реестра лицензий)</td><td><span itemprop="licenseDocLink">документ не загружен</span></td></tr>
+      <tr><td>Государственная аккредитация образовательной деятельности (выписка из реестра аккредитаций)</td><td><span itemprop="accreditationDocLink">документ не загружен</span></td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="places" aria-labelledby="places-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="places-h">04 — Места осуществления образовательной деятельности</h2><span class="mono dim">по видам</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>При использовании сетевой формы реализации образовательных программ</td><td itemprop="addressPlaceSet">отсутствуют</td></tr>
+      <tr><td>Места проведения практики</td><td itemprop="addressPlacePrac">241037, Брянская область, г. Брянск, пр-т Станке Димитрова, д. 3</td></tr>
+      <tr><td>Места проведения практической подготовки обучающихся</td><td itemprop="addressPlacePodg">241037, Брянская область, г. Брянск, пр-т Станке Димитрова, д. 3</td></tr>
+      <tr><td>Места проведения государственной итоговой аттестации</td><td itemprop="addressPlaceGia">241037, Брянская область, г. Брянск, пр-т Станке Димитрова, д. 3</td></tr>
+      <tr><td>Места осуществления образовательной деятельности по дополнительным образовательным программам</td><td itemprop="addressPlaceDop">241037, Брянская область, г. Брянск, пр-т Ленина, д. 26</td></tr>
+      <tr><td>Места осуществления образовательной деятельности по основным программам профессионального обучения</td><td itemprop="addressPlaceOppo">отсутствуют</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Руководство</span></nav>
+    <p class="tag mono"><i></i>Подраздел 6 из 14</p>
+    <h1 id="ph">Руководство <span class="hl" data-scramble>университета</span></h1>
+    <p class="page-hero__lead">Ректор и проректоры БГИТУ: должности, контактные телефоны и адреса электронной почты.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="rector" aria-labelledby="rector-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="rector-h">01 — Руководитель образовательной организации</h2><span class="mono dim">/sveden/managers</span></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ф. И. О.</th><th>Должность</th><th>Телефон</th><th>E-mail</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="rucovodstvo"><td itemprop="fio">Егорушкин Валерий Алексеевич</td><td itemprop="post">Ректор</td><td itemprop="telephone">+7 (4832) 64-99-12</td><td itemprop="email">mail@bgitu.ru</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="zam" aria-labelledby="zam-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="zam-h">02 — Заместители руководителя</h2><a class="mono dim" href="{% url 'site:university' %}">об университете</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ф. И. О.</th><th>Должность</th><th>Телефон</th><th>E-mail</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="rucovodstvoZam"><td itemprop="fio">Захаров Никита Евгеньевич</td><td itemprop="post">Проректор по образовательной деятельности и молодёжной политике</td><td itemprop="telephone">не заполнено</td><td itemprop="email">mail@bgitu.ru</td></tr>
+        <tr itemscope itemprop="rucovodstvoZam"><td itemprop="fio">Кузнецов Сергей Григорьевич</td><td itemprop="post">Проректор по проектной и экономической деятельности</td><td itemprop="telephone">не заполнено</td><td itemprop="email">mail@bgitu.ru</td></tr>
+        <tr itemscope itemprop="rucovodstvoZam"><td itemprop="fio">Тихомиров Петр Викторович</td><td itemprop="post">Проректор по научной и инновационной деятельности</td><td itemprop="telephone">не заполнено</td><td itemprop="email">mail@bgitu.ru</td></tr>
+        <tr itemscope itemprop="rucovodstvoZam"><td itemprop="fio">Казаков Олег Дмитриевич</td><td itemprop="post">Проректор по цифровизации</td><td itemprop="telephone">не заполнено</td><td itemprop="email">mail@bgitu.ru</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section" id="filman" aria-labelledby="filman-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="filman-h">03 — Руководители филиалов</h2><span class="mono dim">филиалов нет</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr itemscope itemprop="rucovodstvoFil"><td>Руководители филиалов образовательной организации</td><td><span itemprop="nameFil">отсутствуют</span><span itemprop="fio" hidden>отсутствуют</span><span itemprop="post" hidden>отсутствуют</span></td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}
