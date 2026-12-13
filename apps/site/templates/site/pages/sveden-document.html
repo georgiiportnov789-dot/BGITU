@@ -1,0 +1,51 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Документы</span></nav>
+    <p class="tag mono"><i></i>Подраздел 3 из 14</p>
+    <h1 id="ph">Документы <span class="hl" data-scramble>университета</span></h1>
+    <p class="page-hero__lead">Устав, локальные нормативные акты, отчёт о результатах самообследования и документы, регламентирующие образовательный процесс.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="ustav" aria-labelledby="ustav-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="ustav-h">01 — Устав и локальные акты</h2><span class="mono dim">/sveden/document</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Устав образовательной организации</td><td itemprop="ustavDocLink">документ не загружен</td></tr>
+      <tr><td>Правила внутреннего распорядка обучающихся</td><td itemprop="localActStud">документ не загружен</td></tr>
+      <tr><td>Правила внутреннего трудового распорядка</td><td itemprop="localActOrder">документ не загружен</td></tr>
+      <tr><td>Коллективный договор</td><td itemprop="localActCollec">документ не загружен</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="otchet" aria-labelledby="otchet-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="otchet-h">02 — Отчётность и надзор</h2><span class="mono dim">самообследование, предписания</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Отчёт о результатах самообследования</td><td itemprop="reportEduDocLink">документ не загружен</td></tr>
+      <tr><td>Предписания органов, осуществляющих государственный контроль (надзор) в сфере образования, и отчёты об их исполнении</td><td itemprop="prescriptionDocLink">отсутствуют</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section" id="proc" aria-labelledby="proc-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="proc-h">03 — Документы об образовательном процессе</h2><a class="mono dim" href="{% url 'site:admission' %}">правила приёма</a></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Правила приёма обучающихся</td><td itemprop="priemDocLink">документ не загружен</td></tr>
+      <tr><td>Режим занятий обучающихся</td><td itemprop="modeDocLink">документ не загружен</td></tr>
+      <tr><td>Формы, периодичность и порядок текущего контроля успеваемости и промежуточной аттестации обучающихся</td><td itemprop="tekKontrolDocLink">документ не загружен</td></tr>
+      <tr><td>Порядок и основания перевода, отчисления и восстановления обучающихся</td><td itemprop="perevodDocLink">документ не загружен</td></tr>
+      <tr><td>Порядок оформления возникновения, приостановления и прекращения отношений между образовательной организацией и обучающимися и (или) родителями (законными представителями) несовершеннолетних обучающихся</td><td itemprop="vozDocLink">документ не загружен</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

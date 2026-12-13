@@ -7,11 +7,27 @@ from __future__ import annotations
 
 import re
 
+from .pages import PAGES
 from .search_cabinet import CABINET_ENTRIES
 
 from .search_site import SITE_ENTRIES, SearchEntry
 
-ALL_ENTRIES: tuple[SearchEntry, ...] = SITE_ENTRIES + CABINET_ENTRIES
+# Подразделы «Сведения об образовательной организации» берём прямо из реестра
+# страниц: search_site.py собирается импортёром архива, в котором этих страниц
+# нет, поэтому после его перезапуска они бы из поиска пропали.
+SVEDEN_ENTRIES: tuple[SearchEntry, ...] = tuple(
+    SearchEntry(
+        title=page.title,
+        url_name=page.name,
+        section=page.section,
+        snippet=page.description,
+        keywords=f'сведения об образовательной организации {page.title} {page.slug}',
+    )
+    for page in PAGES
+    if page.slug.startswith('sveden/')
+)
+
+ALL_ENTRIES: tuple[SearchEntry, ...] = SITE_ENTRIES + SVEDEN_ENTRIES + CABINET_ENTRIES
 
 _STOPWORDS = {'и', 'в', 'на', 'по', 'для', 'с', 'о', 'об', 'где', 'как', 'что', 'the', 'a'}
 

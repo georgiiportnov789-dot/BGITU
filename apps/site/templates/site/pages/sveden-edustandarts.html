@@ -1,0 +1,29 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Образовательные стандарты и требования</span></nav>
+    <p class="tag mono"><i></i>Подраздел 5 из 14</p>
+    <h1 id="ph">Образовательные <span class="hl" data-scramble>стандарты и требования</span></h1>
+    <p class="page-hero__lead">Применяемые федеральные государственные образовательные стандарты и федеральные государственные требования по реализуемым направлениям подготовки.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="std" aria-labelledby="std-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="std-h">01 — Стандарты и требования</h2><span class="mono dim">/sveden/eduStandarts</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Применяемые федеральные государственные образовательные стандарты</td><td itemprop="eduFedDoc">копии не загружены</td></tr>
+      <tr><td>Утверждённые образовательные стандарты</td><td itemprop="eduStandartDoc">отсутствуют</td></tr>
+      <tr><td>Применяемые федеральные государственные требования</td><td itemprop="eduFedTreb">копии не загружены</td></tr>
+      <tr><td>Самостоятельно устанавливаемые требования</td><td itemprop="eduStandartTreb">отсутствуют</td></tr>
+    </tbody></table></div>
+    <p class="note" style="margin-top:20px">Подраздел обязателен и создаётся независимо от того, используются ли в университете федеральные государственные образовательные стандарты, федеральные государственные требования или самостоятельно устанавливаемые образовательные стандарты.</p>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

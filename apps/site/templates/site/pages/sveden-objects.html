@@ -1,0 +1,97 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Материально-техническое обеспечение</span></nav>
+    <p class="tag mono"><i></i>Подраздел 8 из 14</p>
+    <h1 id="ph">Материально-техническое обеспечение <span class="hl" data-scramble>и доступная среда</span></h1>
+    <p class="page-hero__lead">Учебные кабинеты, объекты для практических занятий, библиотеки, объекты спорта, общежития, электронная информационно-образовательная среда и условия доступности для инвалидов и лиц с ОВЗ.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="cab" aria-labelledby="cab-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="cab-h">01 — Оборудованные учебные кабинеты</h2><span class="mono dim">/sveden/objects</span></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Адрес места нахождения</th><th>Наименование кабинета</th><th>Оснащённость</th><th>Приспособленность для инвалидов и лиц с ОВЗ</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="purposeCab"><td itemprop="addressCab">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="nameCab">Лекционные аудитории учебного корпуса №1</td><td itemprop="osnCab">не заполнено</td><td itemprop="ovzCab">частично приспособлены</td></tr>
+        <tr itemscope itemprop="purposeCab"><td itemprop="addressCab">241037, г. Брянск, пр-т Ленина, д. 26</td><td itemprop="nameCab">Лекционные аудитории учебного корпуса №2</td><td itemprop="osnCab">не заполнено</td><td itemprop="ovzCab">частично приспособлены</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="prac" aria-labelledby="prac-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="prac-h">02 — Объекты для практических занятий</h2><a class="mono dim" href="{% url 'site:garden' %}">ботсад и лесхоз</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Адрес места нахождения</th><th>Наименование объекта</th><th>Оснащённость</th><th>Приспособленность для инвалидов и лиц с ОВЗ</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="purposePrac"><td itemprop="addressPrac">241037, г. Брянск, ул. Горького, д. 31</td><td itemprop="namePrac">Ботанический сад им. Б. В. Гроздова</td><td itemprop="osnPrac">не заполнено</td><td itemprop="ovzPrac">частично приспособлен</td></tr>
+        <tr itemscope itemprop="purposePrac"><td itemprop="addressPrac">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="namePrac">Учебные лаборатории</td><td itemprop="osnPrac">не заполнено</td><td itemprop="ovzPrac">частично приспособлены</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section" id="libr" aria-labelledby="libr-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="libr-h">03 — Библиотеки и объекты спорта</h2><a class="mono dim" href="{% url 'site:library' %}">библиотека</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Наименование объекта</th><th>Адрес места нахождения</th><th>Площадь, м²</th><th>Количество мест</th><th>Приспособленность для инвалидов и лиц с ОВЗ</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="purposeLibr"><td itemprop="objName">Научная библиотека, читальный зал</td><td itemprop="objAddress">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="objSq">не заполнено</td><td itemprop="objCnt">не заполнено</td><td itemprop="objOvz">частично приспособлена</td></tr>
+        <tr itemscope itemprop="purposeSport"><td itemprop="objName">Стадион</td><td itemprop="objAddress">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="objSq">не заполнено</td><td itemprop="objCnt">не заполнено</td><td itemprop="objOvz">частично приспособлен</td></tr>
+        <tr itemscope itemprop="purposeSport"><td itemprop="objName">Спортивный зал</td><td itemprop="objAddress">241037, г. Брянск, пр-т Станке Димитрова, д. 3</td><td itemprop="objSq">не заполнено</td><td itemprop="objCnt">не заполнено</td><td itemprop="objOvz">частично приспособлен</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="sredstva" aria-labelledby="sredstva-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="sredstva-h">04 — Средства обучения и доступная среда</h2><span class="mono dim">ГОСТ Р 52872-2019</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Обеспечение беспрепятственного доступа в здания образовательной организации</td><td itemprop="ovz">не заполнено</td></tr>
+      <tr><td>Средства обучения и воспитания</td><td itemprop="purposeFacil">не заполнено</td></tr>
+      <tr><td>Приспособленные средства обучения и воспитания</td><td itemprop="purposeFacilOvz">не заполнено</td></tr>
+      <tr><td>Наличие специальных технических средств обучения коллективного и индивидуального пользования</td><td itemprop="techOvz">не заполнено</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section" id="eios" aria-labelledby="eios-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="eios-h">05 — Электронная информационно-образовательная среда</h2><a class="mono dim" href="{% url 'site:eos' %}">ЭОС</a></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Доступ к информационным системам и информационно-телекоммуникационным сетям</td><td itemprop="comNet">не заполнено</td></tr>
+      <tr><td>Доступ к приспособленным информационным системам и сетям</td><td itemprop="comNetOvz">не заполнено</td></tr>
+      <tr><td>Наличие электронной информационно-образовательной среды</td><td itemprop="purposeEios">имеется</td></tr>
+      <tr><td>Электронные образовательные ресурсы, к которым обеспечивается доступ обучающихся</td><td itemprop="erList">не заполнено</td></tr>
+      <tr><td>Приспособленные электронные образовательные ресурсы</td><td itemprop="erListOvz">не заполнено</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="hostel" aria-labelledby="hostel-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="hostel-h">06 — Общежития и интернаты</h2><a class="mono dim" href="{% url 'site:campus' %}">кампус</a></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Количество общежитий</td><td itemprop="hostelInfo">4</td></tr>
+      <tr><td>Количество мест в общежитиях</td><td itemprop="hostelNum">не заполнено</td></tr>
+      <tr><td>Количество жилых помещений в общежитии, приспособленных для использования инвалидами и лицами с ОВЗ</td><td itemprop="hostelNumOvz">не заполнено</td></tr>
+      <tr><td>Количество интернатов</td><td itemprop="interInfo">0</td></tr>
+      <tr><td>Количество мест в интернатах</td><td itemprop="interNum">отсутствуют</td></tr>
+      <tr><td>Количество жилых помещений в интернате, приспособленных для использования инвалидами и лицами с ОВЗ</td><td itemprop="interNumOvz">отсутствуют</td></tr>
+      <tr><td>Условия для беспрепятственного доступа в общежитие, интернат</td><td itemprop="hostelInterOvz">не заполнено</td></tr>
+      <tr><td>Формирование платы за проживание в общежитии</td><td itemprop="localActObSt">документ не загружен</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

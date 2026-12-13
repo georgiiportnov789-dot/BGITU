@@ -1,0 +1,29 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Международное сотрудничество</span></nav>
+    <p class="tag mono"><i></i>Подраздел 13 из 14</p>
+    <h1 id="ph">Международное <span class="hl" data-scramble>сотрудничество</span></h1>
+    <p class="page-hero__lead">Заключённые и планируемые к заключению договоры с иностранными и международными организациями по вопросам образования и науки.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="dog" aria-labelledby="dog-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="dog-h">01 — Договоры с иностранными организациями</h2><a class="mono dim" href="{% url 'site:international' %}">иностранным гражданам</a></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Государство</th><th>Наименование организации</th><th>Реквизиты договора</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="internationalDog"><td itemprop="stateName">не заполнено</td><td itemprop="orgName">не заполнено</td><td itemprop="dogReg">не заполнено</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:20px">Таблица приведена как заготовка со структурой и микроразметкой. Сведения о договорах подлежат заполнению управлением международных связей университета.</p>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

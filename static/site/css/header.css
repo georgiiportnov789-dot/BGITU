@@ -114,3 +114,71 @@ html.a11y-fs2 .brand { min-height: 44px; }
   html.a11y-fs1 .head-actions > .btn,
   html.a11y-fs2 .head-actions > .btn { margin-left: 0; }
 }
+
+/* ── Выпадающие меню шапки ────────────────────────────────────────────────
+   Понадобились из-за раздела «Сведения об образовательной организации»:
+   14 обязательных подразделов в плоскую навигацию не влезают.
+   Открываются на :hover и :focus-within — без JS, поэтому работают
+   и с клавиатуры. На мобильных .nav скрыт медиазапросом выше, там
+   работают группы <details> в .menu (стили ниже). */
+.nav li { position: relative; }
+.nav .has-sub > a::after {
+  content: ""; flex: none; width: 5px; height: 5px; margin-left: 0.5em;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px); opacity: 0.55;
+}
+.nav .subnav {
+  position: absolute; top: 100%; left: 0; z-index: 60; display: none;
+  grid-template-columns: minmax(0, 1fr); gap: 2px;
+  /* width: max-content обязателен: у абсолютного блока ширина по содержимому
+     ограничена шириной родительского li (~100px), и колонки обрезались. */
+  width: max-content; min-width: 260px; max-width: calc(100vw - 48px);
+  max-height: min(72vh, 580px); overflow-y: auto;
+  margin-top: 8px; padding: 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-m);
+  background: var(--bg-panel); box-shadow: 0 18px 50px rgb(0 0 0 / 0.22);
+}
+/* мостик через зазор между пунктом меню и панелью — без него ховер рвётся */
+.nav .subnav::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.nav .has-sub:hover > .subnav,
+.nav .has-sub:focus-within > .subnav { display: grid; }
+.nav .subnav a {
+  display: flex; align-items: center; min-height: 36px; padding: 0 12px;
+  border-radius: var(--radius-s); color: var(--text-muted);
+  font-size: 0.875rem; font-weight: 500; white-space: nowrap;
+}
+.nav .subnav a:hover { color: var(--text); background: var(--line); }
+.nav .subnav--wide { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 2px 20px; align-items: start; }
+.nav .subnav__col { display: grid; gap: 2px; align-content: start; }
+.nav .subnav__h {
+  padding: 8px 12px 6px; color: var(--text-faint); white-space: nowrap;
+  font: 500 var(--fs-mono)/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.nav a.subnav__h--link { min-height: 0; }
+.nav a.subnav__h--link:hover { color: var(--accent-text); background: transparent; }
+
+/* ── Группы мобильного меню ───────────────────────────────────────────── */
+.menu__grp > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 0; border-bottom: 1px solid var(--line); cursor: pointer; list-style: none;
+  font: 600 clamp(1.25rem, 5vw, 1.75rem)/1.2 var(--font-display);
+}
+.menu__grp > summary::-webkit-details-marker { display: none; }
+.menu__grp > summary::after {
+  content: ""; flex: none; width: 8px; height: 8px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px); opacity: 0.55;
+  transition: transform var(--dur) var(--ease);
+}
+.menu__grp[open] > summary::after { transform: rotate(-135deg) translateY(2px); }
+.menu__grp > summary:hover { color: var(--accent-text); }
+.menu__sub { padding: 6px 0 14px; }
+.menu .menu__sub a {
+  display: block; padding: 10px 0 10px 16px; border-bottom: 0;
+  font: 500 1rem/1.35 var(--font-text); color: var(--text-muted);
+}
+.menu .menu__sub a:hover { color: var(--accent-text); }
+.menu .menu__sub a.menu__sub-h {
+  margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line);
+  font: 600 0.9375rem/1.3 var(--font-text); color: var(--text);
+}

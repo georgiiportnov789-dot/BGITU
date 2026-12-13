@@ -1,0 +1,28 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Платные образовательные услуги</span></nav>
+    <p class="tag mono"><i></i>Подраздел 10 из 14</p>
+    <h1 id="ph">Платные <span class="hl" data-scramble>образовательные услуги</span></h1>
+    <p class="page-hero__lead">Порядок оказания платных образовательных услуг, образец договора и документы об утверждении стоимости обучения.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="paid" aria-labelledby="paid-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="paid-h">01 — Документы о платных услугах</h2><a class="mono dim" href="{% url 'site:paid' %}">платное обучение</a></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>Порядок оказания платных образовательных услуг</td><td itemprop="paidEdu">документ не загружен</td></tr>
+      <tr><td>Образец договора об оказании платных образовательных услуг</td><td itemprop="paidDog">документ не загружен</td></tr>
+      <tr><td>Документ об утверждении стоимости обучения по каждой образовательной программе</td><td itemprop="paidSt">документ не загружен</td></tr>
+      <tr><td>Документ об установлении размера платы, взимаемой с родителей (законных представителей) за присмотр и уход за детьми</td><td itemprop="paidParents">не применяется: программы дошкольного образования не реализуются</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}

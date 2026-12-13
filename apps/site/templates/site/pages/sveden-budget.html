@@ -1,0 +1,44 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="page-hero" aria-labelledby="ph">
+  <div class="container">
+    <nav class="crumbs mono" aria-label="Вы здесь"><a href="{% url 'site:index' %}">Главная</a><span aria-hidden="true">/</span><a href="{% url 'site:sveden' %}">Сведения об ОО</a><span aria-hidden="true">/</span><span aria-current="page">Финансово-хозяйственная деятельность</span></nav>
+    <p class="tag mono"><i></i>Подраздел 11 из 14</p>
+    <h1 id="ph">Финансово-хозяйственная <span class="hl" data-scramble>деятельность</span></h1>
+    <p class="page-hero__lead">Объём образовательной деятельности по источникам финансового обеспечения, поступление и расходование средств, план финансово-хозяйственной деятельности.</p>
+    {% include "site/_sveden_stub.html" %}
+  </div>
+</section>
+
+<section class="section" id="volume" aria-labelledby="volume-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="volume-h">01 — Объём образовательной деятельности</h2><span class="mono dim">/sveden/budget</span></header>
+    <div class="tbl-wrap"><table class="tbl"><tbody>
+      <tr><td>За счёт бюджетных ассигнований федерального бюджета</td><td itemprop="finBFVolume">не заполнено</td></tr>
+      <tr><td>За счёт бюджетов субъектов Российской Федерации</td><td itemprop="finBRVolume">не заполнено</td></tr>
+      <tr><td>За счёт местных бюджетов</td><td itemprop="finBMVolume">не заполнено</td></tr>
+      <tr><td>По договорам об оказании платных образовательных услуг</td><td itemprop="finPVolume">не заполнено</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="section section--raised" id="postup" aria-labelledby="postup-h">
+  <div class="container">
+    <header class="sec-head" data-reveal><h2 class="mono" id="postup-h">02 — Поступление и расходование средств</h2><span class="mono dim">по годам отчётности</span></header>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Год отчётности</th><th>Поступление финансовых и материальных средств</th><th>Расходование финансовых и материальных средств</th></tr></thead>
+      <tbody>
+        <tr itemscope itemprop="volume"><td itemprop="finYear">2025</td><td itemprop="finPost">не заполнено</td><td itemprop="finRas">не заполнено</td></tr>
+        <tr itemscope itemprop="volume"><td itemprop="finYear">2024</td><td itemprop="finPost">не заполнено</td><td itemprop="finRas">не заполнено</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl-wrap" style="margin-top:20px"><table class="tbl"><tbody>
+      <tr><td>Утверждённый план финансово-хозяйственной деятельности</td><td itemprop="finPlanDocLink">документ не загружен</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+{% include "site/_sveden_nav.html" %}
+{% endblock %}
