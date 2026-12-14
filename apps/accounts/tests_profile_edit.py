@@ -145,7 +145,7 @@ class ProfileEditTests(TestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, 'student@example.ru')
 
-    def test_photo_is_saved_under_profiles(self):
+    def test_photo_is_saved_under_user_id(self):
         self.login()
         response = self.client.post(self.url, {
             'last_name': 'Портнов', 'first_name': 'Георгий', 'email': 'student@example.ru',
@@ -156,8 +156,12 @@ class ProfileEditTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
         self.profile.refresh_from_db()
-        self.assertTrue(self.profile.photo.name.startswith('profiles/'))
+        self.assertEqual(self.profile.photo.name, f'{self.user.id}.png')
+        self.assertEqual(self.profile.photo_name, f'{self.user.id}.png')
         self.assertTrue(self.profile.photo.storage.exists(self.profile.photo.name))
+        with self.profile.photo.storage.open(self.profile.photo.name, 'rb') as handle:
+            with Image.open(handle) as image:
+                self.assertEqual(image.format, 'PNG')
 
         # После сохранения страница показывает превью по MEDIA_URL.
         page = self.client.get(self.url)
@@ -191,6 +195,9 @@ class ProfileEditTests(TestCase):
     def test_clear_photo_checkbox_removes_it(self):
         self.profile.photo = image_upload()
         self.profile.save()
+        old_name = self.profile.photo.name
+        storage = self.profile.photo.storage
+        self.assertTrue(storage.exists(old_name))
         self.login()
         response = self.client.post(self.url, {
             'last_name': 'Портнов', 'first_name': 'Георгий', 'email': 'student@example.ru',
@@ -200,6 +207,46 @@ class ProfileEditTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.profile.refresh_from_db()
         self.assertFalse(self.profile.photo)
+        self.assertEqual(self.profile.photo_name, '')
+        self.assertFalse(storage.exists(old_name))
+
+    def test_new_photo_replaces_old_file(self):
+        self.login()
+        base = {
+            'last_name': 'Портнов', 'first_name': 'Георгий', 'email': 'student@example.ru',
+            'group': self.group_a.pk, 'subgroup': 'а',
+            'phone': '', 'department': '', 'institute_override': '', 'record_book': '',
+        }
+        response = self.client.post(self.url, {**base, 'photo': image_upload()})
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.photo.name, f'{self.user.id}.png')
+        storage = self.profile.photo.storage
+        self.assertTrue(storage.exists(f'{self.user.id}.png'))
+
+        response = self.client.post(self.url, {
+            **base,
+            'photo': image_upload(name='avatar.jpg', fmt='JPEG', content_type='image/jpeg'),
+        })
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.photo.name, f'{self.user.id}.jpg')
+        self.assertEqual(self.profile.photo_name, f'{self.user.id}.jpg')
+        self.assertTrue(storage.exists(f'{self.user.id}.jpg'))
+        self.assertFalse(storage.exists(f'{self.user.id}.png'))
+        with storage.open(f'{self.user.id}.jpg', 'rb') as handle:
+            with Image.open(handle) as image:
+                self.assertEqual(image.format, 'JPEG')
+
+    def test_replacing_photo_with_same_format_keeps_exact_name(self):
+        self.profile.photo = image_upload(name='first.png')
+        self.profile.save()
+        self.profile.photo = image_upload(name='second.png')
+        self.profile.save()
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.photo.name, f'{self.user.id}.png')
+        self.assertEqual(self.profile.photo_name, f'{self.user.id}.png')
+        self.assertTrue(self.profile.photo.storage.exists(f'{self.user.id}.png'))
 
     def test_saving_without_new_photo_keeps_existing(self):
         self.profile.photo = image_upload()
@@ -213,7 +260,20 @@ class ProfileEditTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.photo.name, old_name)
+        self.assertEqual(self.profile.photo_name, old_name)
+        self.assertTrue(self.profile.photo.storage.exists(old_name))
         self.assertEqual(self.profile.phone, '+7 900 777-88-99')
+
+    def test_partial_save_without_photo_does_not_touch_photo(self):
+        self.profile.photo = image_upload()
+        self.profile.save()
+        old_name = self.profile.photo.name
+        self.profile.phone = '+7 900 123-45-67'
+        self.profile.save(update_fields=['phone'])
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.photo.name, old_name)
+        self.assertEqual(self.profile.photo_name, old_name)
+        self.assertTrue(self.profile.photo.storage.exists(old_name))
 
     def test_names_may_be_empty(self):
         self.login()

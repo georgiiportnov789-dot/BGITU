@@ -91,6 +91,44 @@ class UsersDirectoryTests(TestCase):
         self.assertEqual(response.context['total_count'], 5)
         self.assertEqual(response.context['filtered_count'], 5)
 
+    def test_id_is_first_column_and_sortable(self):
+        self.client.force_login(self.dean)
+        response = self.client.get(reverse('accounts:students'))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+
+        thead = html.split('<thead>', 1)[1].split('</thead>', 1)[0]
+        first_th = thead.split('<th>', 1)[1].split('</th>', 1)[0]
+        self.assertIn('sort=id', first_th)
+        self.assertIn('>ID', first_th)
+
+        tbody = html.split('<tbody>', 1)[1].split('</tbody>', 1)[0]
+        rows = [row for row in tbody.split('<tr>')[1:] if row.strip()]
+        self.assertEqual(len(rows), 5)
+        for row in rows:
+            self.assertRegex(row.strip(), r'^<td class="mono">\d+</td>')
+        for user in (self.student_a, self.student_b, self.teacher, self.dean, self.developer):
+            row = next(row for row in rows if f'@{user.username}' in row)
+            self.assertTrue(row.strip().startswith(f'<td class="mono">{user.id}</td>'))
+
+        asc = self.client.get(reverse('accounts:students'), {'sort': 'id', 'dir': 'asc'})
+        self.assertEqual(asc.context['sort'], 'id')
+        ids_asc = [profile.user_id for profile in asc.context['profiles']]
+        self.assertEqual(ids_asc, sorted(ids_asc))
+
+        desc = self.client.get(reverse('accounts:students'), {'sort': 'id', 'dir': 'desc'})
+        ids_desc = [profile.user_id for profile in desc.context['profiles']]
+        self.assertEqual(ids_desc, sorted(ids_desc, reverse=True))
+
+    def test_new_user_profile_id_equals_user_id(self):
+        user = User.objects.create_user('id-new', password='***')
+        self.assertEqual(user.profile.id, user.id)
+        self.assertEqual(
+            [(profile.pk, profile.user_id) for profile in Profile.objects.all()
+             if profile.pk != profile.user_id],
+            [],
+        )
+
     # --- Множественные фильтры -----------------------------------------
 
     def test_role_filter_accepts_several_values(self):
@@ -220,6 +258,7 @@ class UsersDirectoryTests(TestCase):
         self.assertContains(response, 'Институт Б')
         self.assertContains(response, 'student_b@example.ru')
         self.assertContains(response, 'ЭК-201/07')
+        self.assertContains(response, f'<span>ID: {self.student_b.id}</span>')
 
     def test_profile_has_editing_forms(self):
         self.client.force_login(self.dean)

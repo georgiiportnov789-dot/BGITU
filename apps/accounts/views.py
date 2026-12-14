@@ -286,6 +286,7 @@ def role_create(request):
 
 # Варианты сортировки списка пользователей: ключ в GET → поля модели.
 USER_SORT_OPTIONS = (
+    ('id', 'ID'),
     ('name', 'ФИО'),
     ('age', 'возраст'),
     ('group', 'группа'),
@@ -294,6 +295,7 @@ USER_SORT_OPTIONS = (
     ('role', 'роль'),
 )
 USER_SORT_FIELDS = {
+    'id': ('user_id',),
     'name': ('user__last_name', 'user__first_name', 'user__username'),
     'age': ('age',),
     'group': ('group__code',),
