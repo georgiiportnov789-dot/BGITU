@@ -32,6 +32,7 @@
       {% endfor %}
     </p>
     <p class="uprofile-hero__meta mono">
+      <span>ID: {{ person.id }}</span>
       <span>@{{ person.username }}</span>
       <span>последний вход: {{ person.last_login|date:'d.m.Y H:i'|default:'—' }}</span>
       {% if birth_date %}<span>дата рождения: {{ birth_date|date:'d.m.Y' }}{% if age %} · {{ age }} лет{% endif %}</span>{% endif %}

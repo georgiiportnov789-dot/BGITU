@@ -322,12 +322,18 @@ def resolve_lessons(lessons):
     удаление источника — отдельное действие пользователя.
     """
     lessons = list(lessons)
+    # Для каждого слота запоминаем лучший ранг источника: ключ слота —
+    # группа+день+пара+подгруппа, ранг — свежесть файла (source_rank).
     winners = {}
     for lesson in lessons:
         key = lesson_slot(lesson)
         rank = source_rank(lesson)
+        # Побеждает более свежий источник; равные ранги (занятия без источника)
+        # не перекрывают друг друга и сохраняются все.
         if key not in winners or rank > winners[key]:
             winners[key] = rank
+    # Оставляем только победителей слота; проигравшие остаются в БД и
+    # вернутся, если свежий источник удалить.
     return [lesson for lesson in lessons if source_rank(lesson) == winners[lesson_slot(lesson)]]
 
 

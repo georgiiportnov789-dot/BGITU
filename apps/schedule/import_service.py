@@ -4,13 +4,16 @@ import re
 WEEKDAYS = {
     'понедельник': 1, 'вторник': 2, 'среда': 3, 'четверг': 4, 'пятница': 5, 'суббота': 6,
 }
+# Строка времени пары: «8:20–9:50» с дефисом, тире или en dash.
 TIME_RE = re.compile(r'^\s*\d{1,2}[.:]\d{2}\s*[-–—]\s*\d{1,2}[.:]\d{2}\s*$')
 
 
 def normalize_time(value):
+    """«8.20» → «8:20»: приводит время звонка к единому виду."""
     value = value.strip().replace('.', ':')
     found = re.match(r'^(\d{1,2}):(\d{2})$', value)
     return f'{int(found.group(1))}:{found.group(2)}' if found else value
+# Код группы в шапке: «ИСТ-201», «ИВТ-101» и т.п.
 GROUP_RE = re.compile(r'^[А-ЯЁA-Z]{2,6}\s*-\s*\d{2,3}$')
 
 
@@ -117,11 +120,14 @@ def group_columns(rows, merged):
         })
         seen.update(range(clo, chi))
 
+    # Сначала разбираем объединённые ячейки шапки: группа может занимать
+    # несколько подстолбцов (подгруппы «а»/«б»).
     for rlo, rhi, clo, chi in merged:
         if rlo <= header < rhi and clo >= 3:
             text = rows[header][clo] if clo < len(rows[header]) else ''
             if GROUP_RE.match(' '.join(str(text).split())):
                 add(text, clo, chi)
+    # Затем — одиночные коды групп, не попавшие в объединения.
     for col, text in enumerate(rows[header]):
         value = ' '.join(str(text).split())
         if col < 3 or col in seen or not GROUP_RE.match(value):
@@ -147,6 +153,8 @@ def block_week(block, start, end):
     только в нижней — 2-я. Это НЕ подгруппы.
     """
     rlo, rhi, _clo, _chi = block
+    # mid — граница между двумя строками пары: выше неё верх (1-я неделя),
+    # ниже — низ (2-я неделя).
     mid = start + (end - start) // 2
     if rlo <= start and rhi >= end:
         return 'all'
@@ -187,6 +195,8 @@ def block_subgroup(group, block):
     """Подгруппа блока: объединённая на обе подколонки ячейка — общая пара."""
     _rlo, _rhi, clo, chi = block
     covered = [(col, label) for col, label in group['columns'] if clo <= col < chi]
+    # Объединение на несколько подколонок или группа без деления — общая
+    # пара для всей группы, подгруппа не назначается.
     if not group['divided'] or len(covered) > 1:
         return ''
     return covered[0][1] if covered else ''
@@ -195,6 +205,8 @@ def block_subgroup(group, block):
 def split_cell_entries(text):
     """Ячейка БГИТУ: 'Информатика|№228 (Юркова О.В.)' и/или несколько занятий через пустую строку."""
     text = text.replace('\r\n', '\n').replace('\r', '\n')
+    # Абзацы разделяются пустой строкой; одиночные переносы внутри абзаца
+    # остаются частью одного занятия (дисциплина + аудитория/преподаватель).
     blocks, current = [], []
     for raw in text.split('\n'):
         line = raw.strip()
@@ -220,6 +232,8 @@ def detect_week(text):
     «верхняя/нижняя неделя», «числитель/знаменатель». Дробь вида «7/14»
     (номера недель через слэш) тоже читается: нечётный числитель → odd и т.д.
     """
+    # Сначала проверяем самые однозначные метки (I/II и дробь номеров
+    # недель), затем слова «нечётная/чётная» и короткие «(нечёт)/(чёт)».
     flat = ' '.join(text.split()).lower()
     if ROMAN_WEEK.search(flat):
         return 'odd' if ROMAN_WEEK.search(flat).group(1).lower() == 'i' else 'even'
@@ -256,6 +270,8 @@ def cell_week_parity(text):
             return 'all'
         # «7/14 неделя» — суммарные номера недель в метке, а не два занятия.
         return 'all' if fraction.group(3) else 'pair'
+    # Один слэш между двумя содержательными половинами — тоже деление
+    # ячейки на два занятия (например, «Физика / Информатика»).
     sides = [part.strip() for part in text.split('/')]
     if len(sides) == 2 and all(len(part) >= 2 for part in sides):
         return 'pair'
@@ -272,6 +288,8 @@ def parse_cell(text, subgroup=''):
     if not lines:
         return None
     entry = {'week': detect_week(text)}
+    # Подгруппа может стоять в начале первой строки («а Физика»): снимаем
+    # её, чтобы она не попала в название дисциплины.
     lead = re.match(r'^([аб12])\s*[.)]?\s+(\S.*)$', lines[0], re.S)
     if lead:
         entry['subgroup'] = lead.group(1)
@@ -283,12 +301,15 @@ def parse_cell(text, subgroup=''):
     flat = re.sub(r'[\(\[]\s*(?:неч[её]тн\w*|непарн\w*|ч[её]тн\w*|верхн\w*\s+нед\w*|нижн\w*\s+нед\w*|(?:в\s+)?числител\w*|(?:в\s+)?знаменател\w*)\s*[\)\]]', '', flat, flags=re.I).strip()
     # «[нечётная неделя]» — метка от split_fraction_entries (числитель/знаменатель).
     flat = re.sub(r'\[[^\]]*нед\w*\]', '', flat, flags=re.I).strip()
+    # Преподаватель — последняя группа в круглых скобках в конце текста.
     teacher = ''
     found = re.search(r'\(([^()]{2,90})\)\s*$', flat)
     if found:
         teacher = found.group(1).strip()
         flat = flat[: found.start()].strip()
 
+    # Аудитория: «№228», «ДОТ», «ДО» или число 2–4 цифры в конце; после
+    # извлечения убираем её из текста, чтобы остался только предмет.
     room = ''
     found = re.search(r'№\s*([0-9]{1,4}[а-яА-Я]?)', flat)
     if found:
@@ -306,6 +327,8 @@ def parse_cell(text, subgroup=''):
             room = found.group(1)
             flat = flat[: found.start()].strip()
 
+    # Словесная метка недели в конце («нечётная», «верхняя нед.») уточняет
+    # чётность; после неё в тексте остаётся дисциплина.
     marker = re.search(r'(?:^|\s)(нечётн\w*|нечетн\w*|чётн\w*|четн\w*|непарн\w*|верхн\w*\s+нед\w*|нижн\w*\s+нед\w*|неч[её]т|ч[её]т)\.?\s*$', flat, re.I)
     if marker:
         entry['week'] = 'odd' if ODD_WORDS.search(marker.group(1).lower()) or marker.group(1).lower().startswith('неч') else 'even'
@@ -319,6 +342,8 @@ def parse_cell(text, subgroup=''):
             rf'(?<![\d/]){re.escape(slash.group(1))}\s*/\s*{re.escape(slash.group(2))}(?![\d/])', head
         )
         left, right = int(slash.group(1)), int(slash.group(2))
+        # Если такая же дробь уже есть в начале текста, это часть названия,
+        # а не метка недели — не трогаем.
         if not same and left % 2 == right % 2:
             entry['week'] = 'odd' if left % 2 else 'even'
             flat = head.strip()
@@ -326,9 +351,11 @@ def parse_cell(text, subgroup=''):
     flat = re.sub(r'^[\[\(]?\s*(?:числитель|знаменатель|верхняя неделя|нижняя неделя|нечётная неделя|чётная неделя)\s*[\]\):]?\s*', '', flat, flags=re.I).strip()
 
     subject = re.sub(r'\s+', ' ', flat).strip(' -–—.,')
+    # После чистки должна остаться осмысленная дисциплина, а не обрывок.
     if len(subject) < 2:
         return None
     low = subject.lower()
+    # Вид занятия определяем по ключевым словам в названии дисциплины.
     kind = ''
     if 'лекц' in low:
         kind = 'лекция'
@@ -396,6 +423,8 @@ def entries_from_block(text, week, subgroup, building):
     """
     entries = []
     paragraphs = split_cell_entries(text)
+    # Если абзацев несколько, верхний относим к 1-й неделе, следующий — ко
+    # 2-й (в обычном файле верх/низ — отдельные строки пары, не абзацы).
     for index, paragraph in enumerate(paragraphs):
         paragraph_week = week
         if week == 'all' and len(paragraphs) > 1:
@@ -404,6 +433,8 @@ def entries_from_block(text, week, subgroup, building):
             item = parse_cell(part)
             if not item:
                 continue
+            # Метка недели из текста важнее положения абзаца; подгруппа и
+            # корпус задаются шапкой/цветом ячейки, а не текстом.
             if item.get('week', 'all') in ('all', ''):
                 item['week'] = paragraph_week
             item['subgroup'] = subgroup
@@ -419,11 +450,16 @@ def parse_schedule(path):
     building. Верх/низ ячейки пары — 1-я/2-я неделя, а не подгруппы; подгруппы
     берутся только из подстолбцов «а»/«б» шапки.
     """
+    # read_sheet отдаёт строки, объединённые диапазоны и цвет шрифта:
+    # без объединений не понять структуру ячейки, а цвет задаёт корпус.
     rows, merged, colours = read_sheet(path)
+    # Шапка с кодами групп обязательна: без неё файл не к чему привязать.
     groups = group_columns(rows, merged)
     if not groups:
         raise ValueError('В файле не найдена шапка с группами (ожидались коды вида ИСТ-201).')
 
+    # Строки-заголовки дней недели делят лист на блоки; внутри блока идут
+    # пары, начало которых узнаётся по времени в колонках 1/2.
     day_rows = []
     for index, row in enumerate(rows):
         if not row:
@@ -435,36 +471,52 @@ def parse_schedule(path):
     lessons = []
     bells = {}
     for order, (day_index, weekday) in enumerate(day_rows):
+        # День тянется до следующего заголовка дня или до конца листа.
         day_end = day_rows[order + 1][0] if order + 1 < len(day_rows) else len(rows)
+        # Начало пары — строка со временем; между двумя такими строками
+        # лежат все строки одной пары.
         pair_starts = [
             r for r in range(day_index, day_end)
             if any(TIME_RE.match(rows[r][c]) for c in (1, 2) if c < len(rows[r]))
         ]
         for pair_number, start in enumerate(pair_starts, 1):
             end = pair_starts[pair_number] if pair_number < len(pair_starts) else day_end
+            # Время звонка своё для каждого корпуса: колонка 1 — 1-й корпус,
+            # колонка 2 — 2-й; setdefault сохраняет первое найденное значение.
             for bell_building, col in (('1', 1), ('2', 2)):
                 if col < len(rows[start]) and TIME_RE.match(rows[start][col]):
                     start_time, end_time = [normalize_time(p) for p in re.split(r'[-–—]', rows[start][col])]
                     bells.setdefault((bell_building, pair_number), (start_time, end_time))
+            # Для каждой группы обходим её визуальные блоки в этой паре:
+            # блок — текст занятия, внутри может быть несколько записей.
             for group in groups:
                 parsed = []
                 for block in pair_blocks(rows, merged, group, start, end):
                     text = block_text(rows, group, block)
                     if not text:
                         continue
+                    # Красный шрифт в файле БГИТУ — 2-й корпус, чёрный/«авто» —
+                    # 1-й; цвет берём из левой верхней ячейки блока.
                     colour = colours.get((block[0], block[2]), 'black')
                     item_building = '2' if colour == 'red' else '1'
+                    # Неделя — по положению блока в паре (верх/низ), подгруппа —
+                    # по подстолбцу «а»/«б», корпус — по цвету шрифта.
                     for item in entries_from_block(
                         text,
                         block_week(block, start, end),
                         block_subgroup(group, block),
                         item_building,
                     ):
+                        # Общие поля всей ячейки; дубли убираем, если один
+                        # текст пришёл из нескольких подстолбцов/объединений.
                         item.update(group=group['code'], weekday=weekday, pair=pair_number)
                         if item not in parsed:
                             parsed.append(item)
                 lessons.extend(parsed)
+    # Пустой результат — скорее всего, выбран не тот файл или сломан формат;
+    # сообщаем ошибкой, а не сохраняем пустое расписание.
     if not lessons:
         raise ValueError('В файле не найдено ни одного занятия.')
+    # Стабильный порядок занятий: день, пара, подгруппа, дисциплина.
     lessons.sort(key=lambda item: (item['weekday'], item['pair'], item['subgroup'], item['subject']))
     return lessons, bells

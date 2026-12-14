@@ -203,14 +203,20 @@ class ProfileEditForm(forms.ModelForm):
     def clean_photo(self):
         """Ограничения фото: размер и тип файла — до сохранения в MEDIA_ROOT."""
         photo = self.cleaned_data.get('photo')
+        # Пустое поле или уже сохранённое значение, а не новый UploadedFile, —
+        # проверять нечего, форма должна оставить прежнее фото.
         if not isinstance(photo, UploadedFile):
             return photo
+        # Проверяем до сохранения: иначе слишком большой или неподходящий по
+        # типу файл успел бы попасть в MEDIA_ROOT и остаться там мусором.
         if photo.size > MAX_PHOTO_SIZE:
             raise forms.ValidationError(
                 'Файл больше 5 МБ. Сожмите фотографию или выберите файл поменьше.'
             )
         content_type = (getattr(photo, 'content_type', '') or '').lower()
         name = (photo.name or '').lower()
+        # Браузер может не прислать content_type — тогда тип определяем по
+        # расширению имени файла.
         if content_type:
             if content_type not in PHOTO_CONTENT_TYPES:
                 raise forms.ValidationError('Поддерживаются только JPEG, PNG и WebP.')
@@ -223,6 +229,8 @@ class ProfileEditForm(forms.ModelForm):
         email = (self.cleaned_data.get('email') or '').strip()
         if not email:
             raise forms.ValidationError('Укажите почту — на неё приходят уведомления.')
+        # Свою же учётную запись исключаем из проверки: адрес может остаться
+        # прежним или отличаться только регистром.
         duplicate = User.objects.filter(email__iexact=email)
         if self.user is not None and self.user.pk:
             duplicate = duplicate.exclude(pk=self.user.pk)
@@ -339,6 +347,8 @@ class ProfileGroupForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Единый порядок справочника и понятная подпись пустого выбора — как в
+        # полной форме профиля, чтобы список выглядел одинаково.
         self.fields['group'].queryset = Group.objects.order_by('code')
         self.fields['group'].empty_label = '— не выбрана —'
 
@@ -356,6 +366,8 @@ class ProfileEmailForm(forms.Form):
     )
 
     def __init__(self, *args, user=None, **kwargs):
+        # Владелец нужен, чтобы clean_email исключил его самого из проверки
+        # уникальности почты.
         self.user = user
         super().__init__(*args, **kwargs)
 
@@ -363,6 +375,8 @@ class ProfileEmailForm(forms.Form):
         email = (self.cleaned_data.get('email') or '').strip()
         if not email:
             raise forms.ValidationError('Укажите почту — на неё приходят уведомления.')
+        # Почта — логин: сравниваем без учёта регистра и исключаем текущего
+        # пользователя, чтобы сохранение своего адреса не считалось дублем.
         duplicate = User.objects.filter(email__iexact=email)
         if self.user is not None and self.user.pk:
             duplicate = duplicate.exclude(pk=self.user.pk)
@@ -374,6 +388,7 @@ class ProfileEmailForm(forms.Form):
         """Переносит адрес в ``User``; контакт-почту вьюха обновляет сама."""
         if self.user is None:
             raise ValueError('ProfileEmailForm создана без user — сохранять некуда.')
+        # Меняем только email: остальные поля User эта форма не редактирует.
         self.user.email = self.cleaned_data['email']
         self.user.save(update_fields=['email'])
         return self.user
@@ -395,6 +410,8 @@ class ProfilePhoneForm(forms.Form):
 
     def clean_phone(self):
         value = (self.cleaned_data.get('phone') or '').strip()
+        # Два условия: только допустимые символы и минимум 5 цифр — иначе
+        # «+7» или одни скобки прошли бы как телефон.
         if value and (not PHONE_RE.fullmatch(value) or len(re.sub(r'\D', '', value)) < 5):
             raise forms.ValidationError(
                 'Телефон может содержать только цифры, «+», пробелы, дефисы и скобки — '
@@ -405,6 +422,7 @@ class ProfilePhoneForm(forms.Form):
     def save(self):
         if self.profile is None:
             raise ValueError('ProfilePhoneForm создана без profile — сохранять некуда.')
+        # Пишем только старое поле phone, остальные данные профиля не трогаем.
         self.profile.phone = self.cleaned_data['phone']
         self.profile.save(update_fields=['phone'])
         return self.profile
@@ -412,14 +430,18 @@ class ProfilePhoneForm(forms.Form):
 
 # --- Доп. контакты -----------------------------------------------------------
 # Телефон: цифры, «+», пробелы, дефисы и скобки — без букв.
+# Регекс проверяет только допустимые символы; минимум 5 цифр — отдельно в clean_*.
 PHONE_RE = re.compile(r'^\+?[\d\s()\-]+$')
 # Telegram: @ник или ссылка t.me/ник.
+# Ник — 4–32 символа (латиница, цифры, «_»); допускаются telegram.me и протокол.
 TELEGRAM_NICK_RE = re.compile(r'^@[A-Za-z0-9_]{4,32}$')
 TELEGRAM_URL_RE = re.compile(r'^(?:https?://)?(?:www\.)?t(?:elegram)?\.me/[A-Za-z0-9_]{4,32}/?$', re.IGNORECASE)
 # ВКонтакте: @ник или ссылка vk.com/ник.
+# Ник — 2–32 символа; в ссылке допускаются m./www. и http(s)://.
 VK_NICK_RE = re.compile(r'^@[A-Za-z0-9_.]{2,32}$')
 VK_URL_RE = re.compile(r'^(?:https?://)?(?:m\.|www\.)?vk\.com/[A-Za-z0-9_.]{2,64}/?$', re.IGNORECASE)
 # WhatsApp: номер в international-формате (wa.me/…) — как телефон или ссылка.
+# В ссылке wa.me — 5–15 цифр номера; голый номер проверяется PHONE_RE.
 WHATSAPP_URL_RE = re.compile(r'^(?:https?://)?(?:www\.)?wa\.me/\d{5,15}/?$', re.IGNORECASE)
 
 

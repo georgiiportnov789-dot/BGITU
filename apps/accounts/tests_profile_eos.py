@@ -192,7 +192,7 @@ class ProfilePerformanceStatsTests(TestCase):
 
 
 class ProfileAdminTests(TestCase):
-    """Новые поля доступны в админке, list_display остаётся прежним."""
+    """Поля ЭОС и фото доступны в админке; в списке первым идёт ID."""
 
     def test_admin_fieldsets_cover_eos_fields(self):
         model_admin = admin.site._registry[Profile]
@@ -208,6 +208,9 @@ class ProfileAdminTests(TestCase):
         ):
             self.assertIn(field, fields)
 
-    def test_admin_list_display_is_unchanged(self):
+    def test_admin_list_display_starts_with_id_and_shows_photo_name(self):
         model_admin = admin.site._registry[Profile]
-        self.assertEqual(model_admin.list_display, ('user', 'role', 'group', 'record_book'))
+        self.assertEqual(
+            model_admin.list_display,
+            ('id', 'user', 'role', 'group', 'record_book', 'photo_name'),
+        )

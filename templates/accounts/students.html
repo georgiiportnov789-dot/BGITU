@@ -181,6 +181,7 @@
     <table class="data-table users-table">
       <thead>
         <tr>
+          <th><a class="users-sort-link" href="{% querystring sort='id' dir=next_dir.id %}">ID{% if sort == 'id' %} <span aria-hidden="true">{% if dir == 'asc' %}↑{% else %}↓{% endif %}</span>{% endif %}</a></th>
           <th><a class="users-sort-link" href="{% querystring sort='name' dir=next_dir.name %}">ФИО{% if sort == 'name' %} <span aria-hidden="true">{% if dir == 'asc' %}↑{% else %}↓{% endif %}</span>{% endif %}</a></th>
           <th><a class="users-sort-link" href="{% querystring sort='role' dir=next_dir.role %}">Роль{% if sort == 'role' %} <span aria-hidden="true">{% if dir == 'asc' %}↑{% else %}↓{% endif %}</span>{% endif %}</a></th>
           <th><a class="users-sort-link" href="{% querystring sort='group' dir=next_dir.group %}">Группа{% if sort == 'group' %} <span aria-hidden="true">{% if dir == 'asc' %}↑{% else %}↓{% endif %}</span>{% endif %}</a></th>
@@ -193,6 +194,7 @@
       <tbody>
         {% for profile in profiles %}
         <tr>
+          <td class="mono">{{ profile.user_id }}</td>
           <td>
             <div class="users-person">
               <span class="users-avatar" aria-hidden="true">

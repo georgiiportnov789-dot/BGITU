@@ -1,6 +1,7 @@
 """Роли, профили и заявки на получение роли."""
 import hashlib
 import hmac
+import os
 import secrets
 from datetime import timedelta
 
@@ -108,7 +109,9 @@ class Profile(models.Model):
     record_book = models.CharField('зачётная книжка', max_length=32, blank=True)
     phone = models.CharField('телефон', max_length=32, blank=True)
     birth_date = models.DateField('дата рождения', null=True, blank=True)
-    photo = models.ImageField('фото', upload_to='profiles/', blank=True)
+    # Файл лежит прямо в media/ и называется номером-ID пользователя с
+    # расширением формата (например, 51.jpg); в БД хранится только имя.
+    photo = models.ImageField('фото', upload_to='', blank=True)
     enrollment_year = models.PositiveSmallIntegerField('год поступления', null=True, blank=True)
     department = models.CharField('кафедра', max_length=160, blank=True)
     course_override = models.PositiveSmallIntegerField('курс (если не совпадает с группой)', null=True, blank=True)
@@ -169,9 +172,52 @@ class Profile(models.Model):
     def __str__(self):
         return self.user.get_full_name() or self.user.username
 
+    def _delete_photo_file(self, name):
+        """Удаляет файл фото через storage; отсутствие файла — не ошибка."""
+        if not name:
+            return
+        storage = self.photo.storage
+        try:
+            if storage.exists(name):
+                storage.delete(name)
+        except OSError:
+            pass
+
+    def _photo_extension(self):
+        """Расширение нового фото по формату (Pillow), иначе — из имени файла."""
+        fmt = ''
+        try:
+            from PIL import Image
+
+            with Image.open(self.photo) as image:
+                fmt = (image.format or '').upper()
+            self.photo.seek(0)
+        except Exception:
+            fmt = ''
+            try:
+                self.photo.seek(0)
+            except Exception:
+                pass
+
+        extension = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}.get(fmt)
+        if extension:
+            return extension
+
+        ext = os.path.splitext(self.photo.name or '')[1].lower().lstrip('.')
+        if ext == 'jpeg':
+            return 'jpg'
+        if ext in ('jpg', 'png', 'webp'):
+            return ext
+        return 'jpg'
+
     def save(self, *args, **kwargs):
         """Дозаполняет производные поля ЭОС, если пользователь их не указал."""
         update_fields = kwargs.get('update_fields')
+
+        # Инвариант: ID профиля всегда равен ID пользователя. При первом
+        # сохранении задаём pk явно — Django сделает INSERT с этим id.
+        if self.pk is None and self.user_id is not None:
+            self.pk = self.user_id
 
         def should_fill(field, *sources):
             """При частичном сохранении трогаем только запрошенные поля."""
@@ -200,7 +246,45 @@ class Profile(models.Model):
         if update_fields is not None and autofilled:
             kwargs['update_fields'] = set(update_fields) | set(autofilled)
 
+        # Фото трогаем только при полном сохранении или если поле photo
+        # явно входит в update_fields (частичное сохранение его не задевает).
+        photo_requested = update_fields is None or 'photo' in update_fields
+        old_photo = ''
+        if photo_requested and not self._state.adding and self.pk:
+            old_photo = (
+                type(self).objects.filter(pk=self.pk)
+                .values_list('photo', flat=True)
+                .first()
+                or ''
+            )
+
+        delete_old_after = ''
+        if photo_requested:
+            if not self.photo:
+                # Фото очищено — старый файл удалим после успешного сохранения.
+                if old_photo:
+                    delete_old_after = old_photo
+            elif not self.photo._committed:
+                # Загружено новое фото: имя — ID пользователя + формат файла.
+                new_name = f'{self.user_id}.{self._photo_extension()}'
+                if old_photo == new_name:
+                    # Имя прежнее: удаляем файл до сохранения, иначе storage
+                    # добавит случайный суффикс к имени (51_abc123.jpg).
+                    self._delete_photo_file(old_photo)
+                elif old_photo:
+                    delete_old_after = old_photo
+                self.photo.name = new_name
+
         super().save(*args, **kwargs)
+
+        if delete_old_after:
+            self._delete_photo_file(delete_old_after)
+
+    @property
+    def photo_name(self):
+        """Имя файла фото без пути (ID.формат); пустая строка, если фото нет."""
+        name = self.photo.name if self.photo else ''
+        return os.path.basename(name) if name else ''
 
     def suggest_latin(self):
         """Транслитерация «Фамилия Имя» для поля ``name_latin``."""

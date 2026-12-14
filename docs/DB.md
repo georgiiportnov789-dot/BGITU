@@ -31,7 +31,7 @@ erDiagram
 
 **Role** — роль и права. Поля: `code` (slug, уникальный), `name`, `description`, флаги `can_manage_users`, `can_manage_roles`, `can_approve_roles`, `can_manage_schedule`, `can_create_courses`, `can_grade`, `can_upload_works`, `can_view_all`, `is_developer`, `is_system`, `created_at`. `is_developer` обходит все проверки в `role_can()`; `is_system` защищает встроенные роли от случайного удаления (в админке).
 
-**Profile** — OneToOne к `auth.User`: `role` (PROTECT), `group` (SET_NULL), `record_book`, `phone`, `birth_date`. Создаётся сигналом `post_save` при регистрации пользователя с ролью `student`.
+**Profile** — OneToOne к `auth.User`: `role` (PROTECT), `group` (SET_NULL), `record_book`, `phone`, `birth_date`, `photo` (хранит только имя файла вида `ID.формат`, например `51.jpg`; сами файлы лежат в `media/`). Создаётся сигналом `post_save` при регистрации пользователя с ролью `student`. ID профиля равен ID пользователя: `accounts_profile.id = auth_user.id`.
 
 **RoleRequest** — заявка на роль: `user`, `role`, `comment`, `status` (`pending/approved/rejected`), `created_at`, `reviewed_at`, `reviewed_by`, `review_comment`. Один пользователь может иметь много заявок, активная роль — одна.
 
@@ -61,6 +61,8 @@ erDiagram
 
 ## Инварианты и проверки
 
+- ID профиля равен ID пользователя (`accounts_profile.id = auth_user.id`); в списке «Пользователи» ID — первая колонка.
+- `Profile.photo` хранит только имя файла вида `ID.формат` (файлы в `media/`), без пути.
 - Пароль демо-пользователей — `demo12345`; в проде — свои пароли и `DJANGO_SECRET_KEY`.
 - Все изменяющие запросы — POST + CSRF; просмотр — только после входа (`login_required`).
 - Права проверяются на сервере (`role_can`/`role_required`), а не только скрытием кнопок.

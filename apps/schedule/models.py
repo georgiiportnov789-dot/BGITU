@@ -13,6 +13,8 @@ class Bell(models.Model):
         verbose_name = 'звонок'
         verbose_name_plural = 'звонки'
         ordering = ['building', 'pair']
+        # Один звонок на пару в каждом корпусе: импорт обновляет его через
+        # update_or_create, поэтому дубли не нужны.
         constraints = [models.UniqueConstraint(fields=['building', 'pair'], name='uniq_bell')]
 
     def __str__(self):
@@ -30,12 +32,16 @@ class ScheduleImport(models.Model):
 
     file = models.FileField('файл', upload_to='schedule/%Y/%m/')
     original_name = models.CharField('имя файла', max_length=255)
+    # Охват (институт/направления) определяет, какие старые файлы заменит
+    # повторный импорт; пустая строка — охват не распознан.
     institute = models.CharField('институт / охват', max_length=160, blank=True, db_index=True)
     size = models.PositiveBigIntegerField('размер, байт', default=0)
     source_url = models.URLField('источник', blank=True)
+    # SET_NULL: удаление сотрудника не должно удалять загруженное расписание.
     imported_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='schedule_imports'
     )
+    # По этой дате resolve_lessons выбирает победителя при конфликте слотов.
     imported_at = models.DateTimeField('импортирован', auto_now_add=True)
     lessons_count = models.PositiveIntegerField('занятий', default=0)
     groups_count = models.PositiveSmallIntegerField('групп', default=0)
@@ -65,6 +71,7 @@ class ScheduleImport(models.Model):
 
     @property
     def size_label(self):
+        """Размер файла для интерфейса: Б / КБ / МБ (0 → «—»)."""
         size = self.size or 0
         if size >= 1024 * 1024:
             return f'{size / (1024 * 1024):.1f} МБ'
@@ -88,6 +95,8 @@ class Lesson(models.Model):
     ]
     BUILDING_CHOICES = [('1', '1 корпус'), ('2', '2 корпус')]
 
+    # CASCADE: при удалении группы её занятия уходят вместе с ней; импорт
+    # может восстановить их из файла-источника.
     group = models.ForeignKey('education.Group', on_delete=models.CASCADE, related_name='lessons')
     weekday = models.PositiveSmallIntegerField('день недели')  # 1 — понедельник
     pair = models.PositiveSmallIntegerField('пара')
@@ -98,12 +107,17 @@ class Lesson(models.Model):
     room = models.CharField('аудитория', max_length=40, blank=True)
     building = models.CharField('корпус', max_length=1, choices=BUILDING_CHOICES, blank=True, default='')
     subgroup = models.CharField('подгруппа', max_length=8, blank=True)
+    # SET_NULL: удаление источника не уносит занятия каскадом — импорт
+    # управляет заменой занятий явно, фильтруя их по source.
     source = models.ForeignKey(ScheduleImport, on_delete=models.SET_NULL, null=True, blank=True, related_name='lessons')
 
     class Meta:
         verbose_name = 'занятие'
         verbose_name_plural = 'занятия'
         ordering = ['weekday', 'pair', 'subgroup']
+        # Индекс ускоряет выборку расписания группы на неделю. Уникального
+        # ограничения на слот нет намеренно: в одной клетке могут лежать
+        # занятия разных источников, победитель выбирается в resolve_lessons.
         indexes = [models.Index(fields=['group', 'weekday', 'week'])]
 
     def __str__(self):
@@ -116,15 +130,19 @@ class Lesson(models.Model):
     @property
     def subgroup_label(self):
         """Подпись подгруппы для интерфейса: «1» и «2» из файла = «а» и «б»."""
+        # Неизвестное значение (уже «а»/«б» или пустое) возвращаем как есть.
         return {'1': 'а', '2': 'б'}.get(str(self.subgroup), str(self.subgroup or ''))
 
     @property
     def week_number(self):
         """1 или 2 для половин пары; 0 — занятие каждую неделю."""
+        # Числовой номер удобен шаблонам и сортировке, где строки odd/even
+        # сравнивать неудобно; для общей пары возвращается 0.
         return {'odd': 1, 'even': 2}.get(str(self.week), 0)
 
     @property
     def week_label(self):
+        """Подпись недели для карточки занятия; для общей пары пусто."""
         return {'all': '', 'odd': '1-я неделя', 'even': '2-я неделя'}.get(str(self.week), '')
 
     @property

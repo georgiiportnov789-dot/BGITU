@@ -26,6 +26,7 @@ def home(request):
 
 
 def numeric_average(grades):
+    """Средний балл по числовым оценкам; None, если таких оценок нет."""
     values = [g.numeric for g in grades if g.numeric is not None]
     return round(sum(values) / len(values), 2) if values else None
 
@@ -175,6 +176,8 @@ def profile_history_events(profile):
     records = list(ProfileHistory.objects.filter(user=user).order_by('created_at', 'pk'))
     group_records = [record for record in records if record.kind == ProfileHistory.KIND_GROUP]
 
+    # Собираем коды всех групп из истории и текущей группы, затем читаем
+    # справочник одним запросом — иначе на каждое событие был бы свой SELECT.
     codes = set()
     for record in group_records:
         if record.from_value:
@@ -202,6 +205,7 @@ def profile_history_events(profile):
 
     events = []
     enrolled_on = profile.ticket_issue_date
+    # Если даты билета нет, считаем датой поступления 1 сентября года набора.
     if enrolled_on is None and profile.enrollment_year:
         enrolled_on = date(profile.enrollment_year, 9, 1)
 
@@ -323,12 +327,18 @@ def profile_history_events(profile):
 def profile_view(request):
     """Профиль: фото и ФИО, контакты с группой, билет, успеваемость, история."""
     user = request.user
+    # Профиль создаётся сигналом, но get_or_create страхует старые данные,
+    # когда профиля у пользователя ещё нет.
     profile, _ = Profile.objects.get_or_create(user=user)
 
+    # Все действия профиля приходят в это же представление и различаются
+    # скрытым полем action: так формы работают без отдельных URL и JS.
     if request.method == 'POST':
         action = (request.POST.get('action') or '').strip()
 
         if action == 'group-save':
+            # Отдельная форма только с группой — сохранение не затрёт
+            # подгруппу, курс и год поступления, которых в этом блоке нет.
             form = ProfileGroupForm(request.POST, instance=profile)
             if form.is_valid():
                 form.save()
@@ -337,18 +347,26 @@ def profile_view(request):
                 for errors in form.errors.values():
                     for error in errors:
                         messages.error(request, error)
+            # Redirect после POST (PRG): обновление страницы не повторит запрос.
             return redirect('portal:profile')
 
         if action == 'email-save':
             form = ProfileEmailForm(request.POST, user=user)
             if form.is_valid():
                 old_email = user.email
+                # Синхронизируем контакт-почту: сначала ищем основной,
+                # иначе первый попавшийся email-контакт.
                 email_contact = (
                     user.contacts.filter(kind=Contact.KIND_EMAIL, is_primary=True).first()
                     or user.contacts.filter(kind=Contact.KIND_EMAIL).first()
                 )
+                # User.email и контакт профиля меняем одной транзакцией,
+                # чтобы при сбое не осталось расхождения.
                 with transaction.atomic():
                     form.save()
+                    # Обновляем контакт, только если он пустой, совпадает с
+                    # прежней почтой или помечен основным: отдельный контакт
+                    # с другим адресом (например, учебный) не трогаем.
                     if email_contact is not None and (
                         not email_contact.value
                         or email_contact.value.lower() == old_email.lower()
@@ -364,6 +382,8 @@ def profile_view(request):
             return redirect('portal:profile')
 
         if action == 'phone-save':
+            # Старое поле Profile.phone редактируется отдельной формой,
+            # чтобы не задеть остальные поля профиля.
             form = ProfilePhoneForm(request.POST, profile=profile)
             if form.is_valid():
                 form.save()
@@ -375,9 +395,13 @@ def profile_view(request):
             return redirect('portal:profile')
 
         if action == 'contact-save':
+            # Контакт ищем только среди своих: чужой id даёт 404, а не
+            # позволяет прочитать или изменить чужую запись.
             contact = get_object_or_404(Contact, pk=request.POST.get('contact_id') or 0, user=user)
             form = ContactForm(request.POST, instance=contact)
             if form.is_valid():
+                # Основной контакт может быть только один: снимаем флаг с
+                # остальных и сохраняем выбранный в одной транзакции.
                 with transaction.atomic():
                     if form.cleaned_data.get('is_primary'):
                         Contact.objects.filter(user=user, is_primary=True).exclude(
@@ -391,8 +415,11 @@ def profile_view(request):
                         messages.error(request, error)
             return redirect('portal:profile')
 
+        # Неизвестное/пустое действие просто возвращает на страницу профиля.
         return redirect('portal:profile')
 
+    # Контакт-почту, совпадающую с User.email, в списке не дублируем:
+    # она редактируется формой почты учётной записи.
     contacts = [
         contact for contact in user.contacts.all()
         if not (
@@ -400,6 +427,7 @@ def profile_view(request):
             and contact.value.strip().lower() == (user.email or '').strip().lower()
         )
     ]
+    # Пример формата подсказываем в поле под каждый тип контакта.
     for contact in contacts:
         contact.placeholder = CONTACT_KIND_PLACEHOLDERS.get(
             contact.kind, CONTACT_KIND_FALLBACK_PLACEHOLDER
@@ -414,13 +442,20 @@ def profile_view(request):
         }
         for value, label in Contact.KIND_CHOICES
     ]
+    # Старое поле Profile.phone показываем, только пока нет контакта-телефона,
+    # иначе в профиле было бы два одинаковых телефона.
     has_phone_contact = any(contact.kind == Contact.KIND_PHONE for contact in contacts)
     roles = profile.all_roles
     role_codes = {role.code for role in roles if role is not None}
     # Гость — только роль guest, без student/monitor: студенческие блоки скрыты.
     is_guest = profile.is_guest_only
+    # Группу показываем тем, у кого она выбрана, и студентам — даже если
+    # группа ещё не назначена, чтобы блок не пропадал.
     show_group = bool(profile.group_id) or 'student' in role_codes
 
+    # Успеваемость считаем теми же функциями, что и в журнале, чтобы средний
+    # балл и ведомость на страницах совпадали. Формы для GET — с начальными
+    # значениями профиля, каждая отправляется на своё действие action.
     return render(request, 'portal/profile.html', {
         'profile': profile,
         'role': get_role(user),

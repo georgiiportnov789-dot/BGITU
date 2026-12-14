@@ -6,6 +6,7 @@ media/
 staticfiles/
 .DS_Store
 .env
+.idea/
 
 # локальный порт последнего запуска
 .run-port

@@ -52,7 +52,9 @@ class ProfileFieldsTests(TestCase):
         self.profile.save()
 
         self.profile.refresh_from_db()
-        self.assertTrue(self.profile.photo.name.startswith('profiles/'))
+        self.assertEqual(self.profile.photo.name, f'{self.user.id}.png')
+        self.assertEqual(self.profile.photo_name, f'{self.user.id}.png')
+        self.assertTrue(self.profile.photo.storage.exists(self.profile.photo.name))
         self.assertEqual(self.profile.enrollment_year, 2024)
         self.assertEqual(self.profile.department, 'Информационных технологий')
         self.assertEqual(self.profile.course_override, 3)

@@ -30,6 +30,7 @@ def _snapshot_from_row(row):
 
 
 def _snapshot_from_group(group):
+    """Тот же снимок, но по объекту Group; None — группы у профиля нет."""
     if group is None:
         return {'code': '', 'institute': '', 'program': '', 'course': ''}
     return {
@@ -59,25 +60,34 @@ def log_group_change(sender, instance, raw=False, using='default', **kwargs):
     группа в памяти уже устарела. Любые сбои (loaddata, недомигрированная БД)
     не должны ломать сохранение профиля — поэтому широкий try/except.
     """
+    # При loaddata (raw) и у нового объекта без pk старой записи в БД нет —
+    # сравнивать с ней нечего.
     if raw or instance.pk is None:
         return
 
+    # update_fields ограничивает сохраняемый набор полей: если группы в нём
+    # нет, её значение в БД не изменится и событие перемещения не нужно.
     update_fields = kwargs.get('update_fields')
     if update_fields is not None and 'group' not in update_fields:
         return
 
     try:
+        # Старую группу читаем из БД, а не из instance: профиль мог быть
+        # загружен раньше, и group_id в памяти уже устарел.
         old_row = (
             Profile.objects.using(using)
             .filter(pk=instance.pk)
             .values('group_id', 'group__code', 'group__institute', 'group__program', 'group__course')
             .first()
         )
+        # Нет старой записи или группа не сменилась — историю писать не о чем.
         if old_row is None or old_row['group_id'] == instance.group_id:
             return
 
         from apps.education.models import Group
 
+        # Группу назначения читаем целиком ради института/направления/курса;
+        # пустой group_id означает отчисление (снимок «после» будет пустым).
         new_group = (
             Group.objects.using(using).filter(pk=instance.group_id).first()
             if instance.group_id
@@ -94,5 +104,6 @@ def log_group_change(sender, instance, raw=False, using='default', **kwargs):
         )
     except Exception:
         # История — вспомогательные данные: её отсутствие не повод падать
-        # на регистрации, loaddata или тестах без миграций.
+        # на регистрации, loaddata или тестах без миграций. Широкий except
+        # осознан: ошибка чтения/записи истории не должна отменять сохранение.
         pass
