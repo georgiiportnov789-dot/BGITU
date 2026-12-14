@@ -43,7 +43,10 @@ def schedule_bytes(subject, group='ИСТ-201'):
     return buffer.getvalue()
 
 
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
 class ScheduleImportTests(TestCase):
+    """Импорт файла расписания; загруженные файлы — во временном MEDIA_ROOT."""
+
     @classmethod
     def setUpTestData(cls):
         cls.student_role = Role.objects.create(code='student', name='Студент', can_upload_works=True)

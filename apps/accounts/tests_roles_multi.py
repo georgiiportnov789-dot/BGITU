@@ -5,6 +5,7 @@
 ``role_can`` истинно, если право есть у любой роли.
 """
 import importlib
+import tempfile
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -12,7 +13,7 @@ from django.apps import apps as django_apps
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.education.models import Group, Grade
@@ -247,8 +248,13 @@ class ProfileRolesMigrationTests(TestCase):
         self.assertEqual(profile.roles.count(), 1)
 
 
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix='bgitu-roles-media-'))
 class SeedDemoGuestTests(TestCase):
-    """seed_demo создаёт гостя и синхронизирует roles из role."""
+    """seed_demo создаёт гостя и синхронизирует roles из role.
+
+    MEDIA_ROOT — временный: seed_demo сохраняет файлы работ, и без подмены
+    каждый прогон тестов оставлял бы копии в media/works проекта.
+    """
 
     def run_seed(self):
         # Расписание в тестах ролей не нужно — не тратим время на xls.
