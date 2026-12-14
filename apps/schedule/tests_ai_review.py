@@ -63,6 +63,7 @@ class SummaryTests(TestCase):
         self.assertEqual(len(points), 3)
 
 
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
 class ScheduleFactsTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -132,6 +133,7 @@ class ScheduleFactsTests(TestCase):
         self.assertIn('suspects', codes)
 
 
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
 class ModelSummaryTests(TestCase):
     @classmethod
     def setUpTestData(cls):
